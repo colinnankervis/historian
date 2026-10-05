@@ -25,6 +25,6 @@ A person may hold more than one Door session. Two clients each take
 a ticket. They do not share a ticket file. Logout of one must not
 end the other.
 
-This directory is the lane for that lobby. Protocol layouts are not
-redefined here. The client that consumes the ticket is a different
-repository.
+This directory holds that context. The door/ lane is the placeholder
+beside auth and lamp. Protocol layouts are not redefined here. The
+client that consumes the ticket is a different repository.
