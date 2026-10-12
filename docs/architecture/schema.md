@@ -1,0 +1,80 @@
+Schema
+======
+
+One MariaDB server. A `core` database holds things that exist once.
+Each game instance is its own database. MySQL stores game data. It is
+not the source of operator configuration.
+
+Names
+-----
+
+Database names and config names use one short pattern: a leading
+letter, then letters, digits, and underscore. They may differ. The
+default is that they match. System names are refused: `core`,
+`mysql`, `information_schema`, `performance_schema`, `sys`.
+
+Core
+----
+
+Identity. One user row. Username is ASCII alphanumeric, at most 20
+characters. Password is ASCII alphanumeric or one agreed punctuation
+set, at most 20 characters, stored as the full `password_hash`
+result. Email confirmation is postponed.
+
+Membership. Which user is in which game, and in what role.
+Application admin is a core flag. Game master is a membership role
+on one game.
+
+Catalog. Game name, database name, config name, state, requester.
+The daemon adds host id, published port, and a game heartbeat after
+it binds the listener. No path. No typed address. No ruleset.
+
+Host directory. One row per master daemon: host id, display name,
+address, heartbeat. Written only by the daemon that registered it.
+
+Lobby board and private messages. Same table shape as the in-game
+board, in this database, not a scope column.
+
+Operator audit. One row per completed action. Actor, target, action,
+outcome. No password, token, or hash. PHP inserts for DML it
+committed. The daemon inserts for DDL and signals. `gameweb` cannot
+update or delete these rows.
+
+Game database
+-------------
+
+Active-player rows. Fast hash of the game key, expiry, user id.
+Non-expiring flag for agent sessions. The raw key is not stored.
+
+Persistent player state. Location and other stats the simulation
+writes.
+
+In-game board and private messages.
+
+Communication log. Requests, connections, disconnections.
+
+Simulation log. Scheduled events, events outside player control, and
+the results of player actions.
+
+Agent log. Tasks from the AI agent daemon.
+
+Agent identity, configuration, and logs. Visible to that game's
+master. Not registered in `core`.
+
+Privileges
+----------
+
+`gameweb` does DML. It may insert a pending catalog row. It may read
+host, port, and config name. It may not create or drop a database,
+advance status, refresh a heartbeat, or publish an endpoint.
+
+The master daemon account does DDL and those status writes. The
+communication, simulation, and agent accounts write their own logs
+and read what their job requires. They do not advance the catalog.
+
+Bootstrap SQL may create these databases and tables. It is not a
+second writer of completion. A script that marks a catalog row ready
+is a bug.
+
+This file is the layout. It does not define the login handoff. That
+is auth.md.

@@ -1,67 +1,63 @@
 Authentication
 ==============
 
-The Door authenticates the person. The game daemon does not. A
-password stops at the web front end. What leaves that front end is a
-short-lived ticket, and the database holds only the hash of it.
+The website checks the password. The communication daemon checks the
+game key. Those are different secrets. The Door concept is gone. The
+lobby is a page that lists ready games.
 
-Two listeners face the outside. Apache serves the login, on the
-ordinary web port. The game daemon serves the game port. There is no
-third public port for login. MariaDB is not public. The hint from
-PHP to the daemon is a third channel, and it stays on the internal
-network.
+Two listeners face the outside. Apache serves login and the board.
+The communication daemon serves the game port. The master daemon has
+no public port. MariaDB is not public.
 
-The client is not a browser. It speaks enough HTTP to ask for a
-ticket, then speaks the game protocol. A custom URL scheme is not
-part of this. The User-Agent string may mark a game client in the
-logs. It is not a credential.
+The client is not a browser. It speaks enough HTTP to ask for a key,
+then speaks the game protocol on the published host and port.
 
-Login
------
+Web session
+-----------
 
-The client posts the name and password to the Door over HTTP. While
-the host is only on the lab network, that request is plaintext. When
-a host is reachable from outside, the same request moves to HTTPS.
-The path does not change.
+A browser cookie keeps the board and the profile available. It never
+crosses to a daemon. Cookie expiry only ends the web session.
 
-PHP checks the password against the Door identity. It writes a
-session row: the person, the hash of a random ticket, the expiry,
-and the game being entered. The ticket itself is at least 128 bits
-and is not stored. PHP returns it once, in the response body. The
-client keeps it in memory.
+Signup
+------
 
-A browser used for the board hits the same script. Same row, same
-hash, two callers. A person may hold more than one Door session.
-Two clients each take a ticket. Logout of one does not end the other.
+Signup is a direct insert. No mail, no pending code. Username is
+ASCII alphanumeric, at most 20 characters. Password is ASCII
+alphanumeric or one agreed punctuation set, at most 20 characters.
+PHP stores the full string from `password_hash` and checks it with
+`password_verify`. The audit row records the new user id and the
+username. It does not record the secret.
 
-Hint
-----
+Game key
+--------
 
-PHP then tells the game daemon to expect that ticket. The message
-carries the person, the ticket hash, the expiry, and the game. It
-goes out with a short TCP write, on a port bound to the internal
-address, or to localhost if the two processes share a machine. That
-port is not forwarded. The client never connects to it.
+PHP checks the password, checks membership for the chosen game, and
+draws a key with `random_bytes`. Not `rand`. It stores a fast hash in
+that game's active-player table, with expiry and user id. It does
+not store the raw key. It does not send the role as an authority.
 
-The hint is not authorization. A forged hint cannot invent a session
-row. The row is the authorization.
+PHP reads the host and port the daemon published and returns them
+with the raw key. The catalog row only says the game is ready.
 
 Join
 ----
 
-The client opens the public game port and presents the ticket as its
-first message. The daemon accepts the connection only if that ticket
-is one it was told to expect and the session row is still unexpired.
-It hashes the presented ticket before it compares. The password is
-not on this port.
+The client opens the communication daemon at that host and port and
+presents the raw key. The port selects the game. The client does not
+name a database and does not name a role.
 
-Expiry lives in the database. The daemon drops a live connection
-when the row expires or the person logs out. It does not need PHP in
-the loop again to learn that.
+The communication daemon hashes the presented key, finds the
+unexpired row, and compares in a length-safe way. It re-reads
+membership in `core` and attaches the role it found. On success it
+logs the login in the game log. On failure it logs the denial and
+closes the connection.
 
-The ticket maps to Door identity. A game account is still a different
-row, as door.md describes. Creating a game account is allowed by the
-ticket. It is not a second password store.
+A hint from PHP to the master is not authorization. The row is the
+authorization.
 
-This file is the handoff. It does not define the game protocol, and
-it does not define the byte layout of the hint.
+Logout or expiry invalidates the active-player row. An agent session
+may be marked non-expiring. It uses the same path.
+
+This file is the handoff. It does not define the view protocol, and
+it does not define control opcodes. Those live in the protocol
+repository.
