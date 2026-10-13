@@ -9,8 +9,9 @@ Two listeners face the outside. Apache serves login and the board.
 The communication daemon serves the game port. The master daemon has
 no public port. MariaDB is not public.
 
-The client is not a browser. It speaks enough HTTP to ask for a key,
-then speaks the game protocol on the published host and port.
+The client is not a browser. It speaks enough HTTP to ask for the
+game list and a key, then speaks the game protocol on the published
+host and port.
 
 Web session
 -----------
@@ -78,6 +79,54 @@ stored in the table. The client hex-decodes that line and sends those
 32 bytes on the game port. This body is not a `proto_frame`. An audit
 row may record the user id and the catalog id. It does not record the
 password, the raw key, or the hash.
+
+Game list
+---------
+
+The HTML lobby stays HTML. `POST /games.php` is a second plain-text
+script beside `POST /join.php`, the same kind of body as the
+three-line join response. The lab client reads it for
+`--game GAMENAME`. It is not a `proto_frame`. A game name is not
+placed on `LGN1` or on the view HELLO.
+
+`POST /games.php` takes `application/x-www-form-urlencoded` fields
+`username` and `password`. No `catalog_id`, no game name, no cookie,
+and no CSRF token. GET is refused. Username and password use the
+same acceptance rules as `POST /join.php`. A bad field is `400` and
+the single line `bad request`. An unknown user or a bad password is
+`403` and the single line `denied`. A missing user still runs
+`password_verify` on a dummy hash. The password is not recorded.
+
+Success is `200`, `Content-Type: text/plain; charset=utf-8`. The
+body is zero or more LF-terminated lines and nothing else. Each
+line is:
+
+    id <catalog id> name <game_name>
+
+The catalog id is `catalog.id`, a positive decimal integer with no
+leading zeros. `game_name` is the `catalog.game_name` column, not
+`database_name` and not `config_name`. The match is byte-for-byte
+under `ascii_bin`, so it is case-sensitive. The shape is the catalog
+check: a leading letter, then letters, digits, and underscore, at
+most 32 characters. Lines are sorted by catalog id ascending. An
+empty body is `200`, not an error: the password was accepted and
+there is nothing to join. The body does not return host, port, role,
+database name, config name, heartbeats, or a key.
+
+A row is included only when this user has a membership on it
+(`member` or `master`), `catalog.state` is `ready`, `opcode` is
+NULL, `published_port` is set, and `host_id` is set. Both
+`game_heartbeat` and the host `heartbeat` are non-NULL. Their age
+rule is the HTML lobby's fresh window. `game_name` is not unique.
+Every matching row is returned. This script does not choose among
+duplicate names. The client treats zero lines with that name as no
+such game, and more than one line with that name as an error.
+
+This request is a read. It does not draw a key, does not insert an
+active-player row, and does not write catalog, membership, port, or
+opcode. `POST /join.php` stays as written above. After the person or
+`--game` picks one id from this list, the client posts that
+`catalog_id` to `/join.php`.
 
 Join
 ----

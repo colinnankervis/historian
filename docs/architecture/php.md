@@ -17,6 +17,16 @@ Lists ready games whose host and game heartbeats are fresh. Reads
 the host directory and the catalog. Does not write them. A profile
 page is the user row plus membership rows.
 
+`POST /games.php` is the plain-text list the lab client reads for
+`--game GAMENAME`. The HTML lobby stays HTML. There is no JSON
+body. A line is included for a membership of `member` or `master`
+when the catalog row is `ready`, `opcode` is NULL, `published_port`
+is set, `host_id` is set, and both heartbeat columns are non-NULL
+and inside this lobby's fresh window. Every matching row is
+returned. `game_name` is not unique, and this script does not
+choose. It does not draw a key. The lines are in auth.md. The
+client posts the picked catalog id to `/join.php`.
+
 Join
 ----
 
@@ -50,9 +60,11 @@ the teardown request. The master writes `destroy-requested` and
 only then drops the database. `gameweb` does not advance the row
 and does not choose the port.
 
-Game master actions are DML: add or remove a player on that game,
-moderate that game's board. A master does not grant roles and does
-not start a game.
+The Players pane adds or removes a player. Application admin may
+do that on any catalog game. A game master may do that on a game
+they master. The membership role is `member`. The pane does not
+grant game master. A master does not grant roles and does not
+start a game. The same master moderates that game's board.
 
 Boards
 ------
