@@ -1,0 +1,9 @@
+Provisioning is the master daemon's MariaDB login. The account is gamed_provision@localhost. Its password is in /etc/gamed/gamed.cnf, mode 0400. The daemon reads that file and does not take the password on the command line.
+
+mysql --defaults-extra-file=/etc/gamed/gamed.cnf --protocol=socket
+
+--defaults-extra-file has to be the first argument.
+
+This account creates and drops databases and tables. On this host its grants are CREATE, DROP, ALTER, INDEX, REFERENCES, CREATE VIEW, SHOW VIEW, TRIGGER, LOCK TABLES, CREATE TEMPORARY TABLES, and SHOW DATABASES. It has no row privileges and no GRANT OPTION. A bootstrap script may create a game database. A script that marks a catalog row ready is a bug. The daemon writes host, port, heartbeat, and ready later, after it binds the listener. Those status grants are not on the account yet.
+
+gameweb is the other application login. PHP reads /etc/gamed/gameweb.cnf and uses it for row changes. Your own passwordless mysql is colin@localhost through the Unix socket, and it does not use either file. The repo sample is auth/gamed.cnf.sample, with the password replace-me.
