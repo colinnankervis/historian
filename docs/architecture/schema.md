@@ -44,15 +44,17 @@ update or delete these rows.
 Game database
 -------------
 
-Active-player rows. Fast hash of the game key, expiry, user id.
-Non-expiring flag for agent sessions. The raw key is not stored.
+Active-player rows. SHA-256 of the raw game key, stored as 64
+lowercase hex characters, plus expiry and user id. Non-expiring
+flag for agent sessions. The raw key is not stored.
 
 Persistent player state. Location and other stats the simulation
 writes.
 
 In-game board and private messages.
 
-Communication log. Requests, connections, disconnections.
+Communication log. Requests, connections, disconnections, and
+denials. A denial row has no user id, no key, and no hash.
 
 Simulation log. Scheduled events, events outside player control, and
 the results of player actions.

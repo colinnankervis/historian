@@ -9,8 +9,8 @@
 -- and in drop-game.sql when the catalog row uses another database name.
 -- Layout: docs/architecture/schema.md
 -- The board and message tables match core. Identity stays in core.users.
--- key_hash is a fast hash of the game key. The raw key is not stored.
--- The hash algorithm is not chosen here.
+-- key_hash is SHA-256 of the 32 raw key bytes, 64 lowercase hex
+-- characters, no salt. The raw key is not stored.
 -- player_state has location. schema.md leaves other stats unnamed.
 
 CREATE DATABASE IF NOT EXISTS game_alpha
@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS communication_log (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY communication_log_user (user_id),
-  CONSTRAINT communication_log_kind CHECK (event_kind IN ('request', 'connection', 'disconnection')),
+  CONSTRAINT communication_log_kind CHECK (event_kind IN ('request', 'connection', 'disconnection', 'denial')),
   CONSTRAINT communication_log_user FOREIGN KEY (user_id) REFERENCES core.users (id)
 ) ENGINE=InnoDB;
 

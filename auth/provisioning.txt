@@ -7,3 +7,5 @@ mysql --defaults-extra-file=/etc/gamed/gamed.cnf --protocol=socket
 This account creates and drops databases and tables. On this host its grants are CREATE, DROP, ALTER, INDEX, REFERENCES, CREATE VIEW, SHOW VIEW, TRIGGER, LOCK TABLES, CREATE TEMPORARY TABLES, and SHOW DATABASES. It has no row privileges and no GRANT OPTION. A bootstrap script may create a game database. A script that marks a catalog row ready is a bug. The daemon writes host, port, heartbeat, and ready later, after it binds the listener. Those status grants are not on the account yet.
 
 gameweb is the other application login. PHP reads /etc/gamed/gameweb.cnf and uses it for row changes. Your own passwordless mysql is colin@localhost through the Unix socket, and it does not use either file. The repo sample is auth/gamed.cnf.sample, with the password replace-me.
+
+gamed_comm@localhost is the communication daemon's login. Its password is in /etc/gamed/comm.cnf, mode 0400. The daemon reads that file. lamp/grant-comm.sql grants SELECT on one game's active_player, SELECT on core.membership, and INSERT on that game's communication_log. The master does not grant.

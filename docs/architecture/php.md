@@ -21,9 +21,11 @@ Join
 ----
 
 Checks the password. Checks membership. Draws the key. Inserts the
-hash in that game's active-player table. Reads the published host
-and port. Returns the raw key and that pair. Does not send the role
-as an authority.
+hash in that game's active-player table, expiring in 24 hours.
+The host is `bind_address` in the topology file. The port is the
+catalog `published_port`. Returns the raw key and that pair. Does
+not send the role as an authority. The three response lines are in
+auth.md.
 
 Catalog requests
 ----------------

@@ -32,23 +32,61 @@ Game key
 --------
 
 PHP checks the password, checks membership for the chosen game, and
-draws a key with `random_bytes`. Not `rand`. It stores a fast hash in
-that game's active-player table, with expiry and user id. It does
-not store the raw key. It does not send the role as an authority.
-The hash algorithm is not chosen. The communication daemon uses the
-same one. It is a fast hash of the raw key, not `password_hash`.
-`password_hash` stays on the website password.
+draws 32 bytes with `random_bytes`. Not `rand`. It stores
+`hash('sha256', $raw, false)` in that game's active-player table.
+That stored value is 64 lowercase hex characters. There is no salt.
+The communication daemon uses that same hash. It is not
+`password_hash`. `password_hash` stays on the website password.
+`non_expiring` is 0. `expires_at` is `UTC_TIMESTAMP()` plus 24 hours.
+A null expiry is denied by the daemon. The insert adds a row. It
+does not delete older rows. `gameweb` may insert that row. It does
+not write catalog state, port, or opcode.
 
-PHP reads the host and port the daemon published and returns them
-with the raw key. The catalog row only says the game is ready.
+The catalog row must be `ready`, with `opcode` NULL and
+`published_port` set. The host in the response is `bind_address`
+from `/etc/gamed/topology.conf`. The port is that published port.
+PHP does not read `core.hosts` for this response. It does not send
+the control key, the stored hash, or the role.
+
+Website join
+------------
+
+The browser sign-in stays a cookie session. This request is separate.
+The client is not a browser. It does not send the cookie, and it does
+not send the CSRF token. The cookie never crosses to a daemon.
+
+`POST /join.php` takes `application/x-www-form-urlencoded` fields
+`username`, `password`, and `catalog_id`. GET is refused. A missing
+field, a username that is not 1 to 20 ASCII letters or digits, a
+password that is empty or longer than 20 characters, or a
+`catalog_id` that is not a positive integer is `400` and the single
+line `bad request`. An unknown user, a bad password, a missing
+membership, a game that is not ready, a null published port, and an
+opcode that is still set are the same result: `403` and the single
+line `denied`. A missing user still runs `password_verify` on a
+dummy hash.
+
+Success is `200`, `Content-Type: text/plain; charset=utf-8`, three
+lines ending in LF, and nothing else:
+
+    key <64 lowercase hex characters>
+    host <bind address>
+    port <published port>
+
+The key line is `bin2hex` of the 32 raw bytes. It is not the SHA-256
+stored in the table. The client hex-decodes that line and sends those
+32 bytes on the game port. This body is not a `proto_frame`. An audit
+row may record the user id and the catalog id. It does not record the
+password, the raw key, or the hash.
 
 Join
 ----
 
 The client opens the communication daemon at that host and port and
 presents the raw key. The port selects the game. The client does not
-name a database and does not name a role. The bytes are the login
-frame in the protocol repository. A view HELLO is not that message.
+name a database and does not name a role. Those bytes are the `LGN1`
+login frame in the protocol repository. The view HELLO is the
+daemon's next message. A view HELLO is not the login frame.
 
 The communication daemon hashes the presented key, finds the
 unexpired row, and compares in a length-safe way. It re-reads
