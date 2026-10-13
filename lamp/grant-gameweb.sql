@@ -20,7 +20,8 @@ GRANT UPDATE (application_admin) ON core.users TO 'gameweb'@'localhost';
 GRANT SELECT, INSERT, UPDATE, DELETE ON core.membership TO 'gameweb'@'localhost';
 
 -- A pending catalog request. The default state is pending.
--- gameweb cannot write host, port, heartbeat, or state.
+-- gameweb sets opcode. The master clears it. gameweb cannot write
+-- host, port, heartbeat, or state.
 GRANT INSERT (game_name, database_name, config_name, requester_id, opcode)
   ON core.catalog TO 'gameweb'@'localhost';
 GRANT UPDATE (opcode) ON core.catalog TO 'gameweb'@'localhost';

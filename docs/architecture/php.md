@@ -29,12 +29,24 @@ Catalog requests
 ----------------
 
 After the application-admin check, insert a pending row: game name,
-database name, config name, host id, requester. Send the control
-message. Wait on the status field. Pending is not success. A timeout
-is a failure.
+database name, config name, host id, requester. Send one control
+message and close the socket. The wait is a poll of the catalog
+row, not a hold on that connection. Pending is not success.
 
-Start, stop, restart, and destroy are the same shape. Destroy is a
-distinct request. `gameweb` does not advance the row.
+Start, stop, and restart wait up to thirty seconds. Create and
+delete wait up to sixty seconds. PHP reads the row until `opcode`
+is NULL or the clock runs out. Start and stop are a spawn or a
+signal. Create and delete do DDL.
+
+If the deadline arrives and `opcode` is still set, PHP reports
+failure and leaves the row alone. It does not clear `opcode` and
+it does not mark the game ready. A late daemon can still finish
+the row. The next page load will see it.
+
+Start, stop, restart, and delete are the same shape. `delete` is
+the teardown request. The master writes `destroy-requested` and
+only then drops the database. `gameweb` does not advance the row
+and does not choose the port.
 
 Game master actions are DML: add or remove a player on that game,
 moderate that game's board. A master does not grant roles and does

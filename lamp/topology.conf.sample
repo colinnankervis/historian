@@ -1,5 +1,6 @@
 # Sample topology. Copy to /etc/gamed/topology.conf
-# mode 0400, owner gamed. Not inside the game root.
+# mode 0440, group www-data. PHP can read it and cannot write it.
+# The provisioning credential file stays mode 0400.
 
 host_id=game1
 display_name=Game host 1
@@ -10,3 +11,5 @@ credential_file=/etc/gamed/gamed.cnf
 game_root=/home/gamed
 run_dir=/run/gamed
 control_port=7700
+game_port_base=9000
+game_port_count=100

@@ -27,7 +27,8 @@ on one game.
 
 Catalog. Game name, database name, config name, state, requester.
 The daemon adds host id, published port, and a game heartbeat after
-it binds the listener. No path. No typed address. No ruleset.
+it binds the listener. The port comes from the topology range. No
+path. No typed address. No ruleset.
 
 Host directory. One row per master daemon: host id, display name,
 address, heartbeat. Written only by the daemon that registered it.
@@ -64,11 +65,13 @@ master. Not registered in `core`.
 Privileges
 ----------
 
-`gameweb` does DML. It may insert a pending catalog row. It may read
-host, port, and config name. It may not create or drop a database,
-advance status, refresh a heartbeat, or publish an endpoint.
+`gameweb` does DML. It may insert a pending catalog row and set
+`opcode`. It may read host, port, and config name. It may not clear
+`opcode`, create or drop a database, advance status, refresh a
+heartbeat, or publish an endpoint.
 
-The master daemon account does DDL and those status writes. The
+The master daemon account does DDL and those status writes. It
+clears `opcode` when the row is finished. The
 communication, simulation, and agent accounts write their own logs
 and read what their job requires. They do not advance the catalog.
 
