@@ -1,7 +1,8 @@
 -- Apply the per-database privilege list to one catalog database.
 -- The lists stay in lamp/grant-gameweb-active.sql,
--- lamp/grant-gameweb-logs.sql, lamp/grant-comm.sql, and the GRANT
--- tail of lamp/bootstrap-game.sql. This procedure is what applies them.
+-- lamp/grant-gameweb-logs.sql, lamp/grant-comm.sql,
+-- lamp/grant-sim.sql, and the GRANT tail of lamp/bootstrap-game.sql.
+-- This procedure is what applies them.
 --
 -- SQL SECURITY DEFINER. The definer is colin@localhost.
 -- gamed_provision has EXECUTE on this procedure and no GRANT OPTION.
@@ -50,7 +51,7 @@ BEGIN
       SET MESSAGE_TEXT = 'database name refused';
   END IF;
 
-  WHILE n < 10 DO
+  WHILE n < 11 DO
     SET n = n + 1;
     SET @hg_sql = CASE n
       WHEN 1 THEN CONCAT(
@@ -83,6 +84,9 @@ BEGIN
       WHEN 10 THEN CONCAT(
         'GRANT INSERT ON `', p_database,
         '`.communication_log TO ''gamed_comm''@''localhost''')
+      WHEN 11 THEN CONCAT(
+        'GRANT INSERT ON `', p_database,
+        '`.simulation_log TO ''gamed_sim''@''localhost''')
     END;
     PREPARE hg_grant FROM @hg_sql;
     EXECUTE hg_grant;

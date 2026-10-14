@@ -25,7 +25,7 @@ Membership. Which user is in which game, and in what role.
 Application admin is a core flag. Game master is a membership role
 on one game.
 
-Catalog. Game name, database name, config name, state, requester.
+Catalog. Game name, database name, config name, state, opcode, requester.
 `game_name` is `ascii_bin`, so the match is case-sensitive, and it
 is not unique. The shape is a leading letter, then letters, digits,
 and underscore, at most 32 characters. `database_name` is the unique
@@ -59,8 +59,9 @@ In-game board and private messages.
 Communication log. Requests, connections, disconnections, and
 denials. A denial row has no user id, no key, and no hash.
 
-Simulation log. Scheduled events, events outside player control, and
-the results of player actions.
+Simulation log. The row is the kind and the timestamp. The
+simulation account inserts it. The kinds are `scheduled`,
+`external`, and `action`. `scheduled` and `external` stay legal.
 
 Agent log. Tasks from the AI agent daemon.
 

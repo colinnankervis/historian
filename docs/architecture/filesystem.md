@@ -8,9 +8,9 @@ Cluster configuration
 
 `/etc/gamed` exists on every host that runs one of these processes:
 game hosts, the Apache host, the MariaDB host, and any AI host.
-Mode `0400`, owned by `gamed`.
+Owned by `gamed`. The directory is traversable by `www-data`.
 
-It holds `topology.conf` and that host's MariaDB credential file.
+It holds `topology.conf` and the MariaDB credential files.
 The topology file names allowed game hosts, the control-listener
 address, the PHP peer, the credential path, the path of the game
 root, and the game-port range. That range is a base and a count.
@@ -20,7 +20,10 @@ change it.
 
 `topology.conf` is mode `0440` and group `www-data`, so PHP can read
 the listener address. The provisioning credential file stays mode
-`0400`. PHP cannot read it.
+`0400`. PHP cannot read it. The communication daemon reads
+`/etc/gamed/comm.cnf`. The simulation daemon reads
+`/etc/gamed/sim.cnf`. Both are mode `0400`. `gamed_sim` inserts
+`simulation_log`.
 
 The control-channel secret is a static 32-byte value, stored as hex.
 The operator writes it when the cluster is stood up. It is not

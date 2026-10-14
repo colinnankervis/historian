@@ -32,16 +32,21 @@ status.
 The master daemon connects as a provisioning account. That account
 runs DDL, heartbeats, and endpoint updates. Communication,
 simulation, and agent accounts are narrower: their logs, and the
-reads their job needs.
+reads their job needs. `gamed_comm` reads `active_player` and
+inserts `communication_log`. `gamed_sim` inserts `simulation_log`.
+The simulation password is in `/etc/gamed/sim.cnf`.
 
 No account at `%`. No `root` grant except localhost.
 
 Credentials
 -----------
 
-`/etc/gamed` on every cluster host, mode `0400`, holds that host's
-MariaDB credential file and `topology.conf`. Credentials stay out of
-the document root. PHP reads a file it cannot write.
+`/etc/gamed` on every cluster host is owned by `gamed` and
+traversable by `www-data`. It holds the MariaDB credential files
+and `topology.conf`. Credential files are mode `0400`.
+`topology.conf` is mode `0440` and group `www-data`, so PHP can
+read it. Credentials stay out of the document root. PHP reads a
+file it cannot write.
 
 Packages and the install proof are unchanged from the earlier note.
 `apache2`, `mariadb-server`, `php`, `libapache2-mod-php`, `php-mysql`.
