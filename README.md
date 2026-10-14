@@ -5,7 +5,5 @@ Schema, grant scripts, and architecture notes. PHP pages are live in `/var/www/h
 Lanes:
 
 - `main` is the integration branch.
-- `code`: Grok Build CLI (implementation + living docs/markdowns)
-- `docs`: Grok.com web UI (snapshot, overwritten from code milestones)
-
-Merge `code` back to `main` through a pull request. Overwrite `docs` from that milestone so the web UI sees the same state.
+- `code` is the working branch and the source of truth.
+- `docs` is what the web UI reads. Overwrite it from `main`. A new file that exists only on `docs` can be added to `main` and then to `code`. Do not merge `docs` back.
