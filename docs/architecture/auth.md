@@ -128,6 +128,30 @@ opcode. `POST /join.php` stays as written above. After the person or
 `--game` picks one id from this list, the client posts that
 `catalog_id` to `/join.php`.
 
+A listed game can still fail at join. The missing grant is the
+reason. The grant is once per catalog database, after its tables
+exist and before the first join. It is not per player. Join, the
+Players pane, and the communication daemon do not grant.
+`gameweb` inserts the key row. It may select `id`, `user_id`,
+`expires_at`, `non_expiring`, and `created_at` on `active_player`.
+That select omits `key_hash`. `gameweb` may not update or delete
+`active_player`, and may not write catalog state, port, opcode, or
+heartbeat. `gamed_comm` reads `active_player` and may insert
+`communication_log`. `SELECT` on `core.membership` for `gamed_comm`
+stays the one-time grant in `lamp/grant-comm.sql`.
+
+The privilege lists stay in `lamp/grant-gameweb-active.sql`,
+`lamp/grant-gameweb-logs.sql`, `lamp/grant-comm.sql`, and the
+`GRANT` tail of `lamp/bootstrap-game.sql`. Their sample database
+name is `game_alpha`. `core.grant_game_accounts` applies them. The
+procedure takes the catalog `database_name`. `gamed_provision` has
+`EXECUTE` on that procedure and no `GRANT OPTION`. The master keeps
+`CREATE TABLE`. It has no `GRANT OPTION` and skips every `GRANT`
+line. The server calls the procedure after it creates the tables
+and before it marks the catalog row ready. Until that call lands,
+a newly created game is granted only when this procedure is run
+for it.
+
 Join
 ----
 
