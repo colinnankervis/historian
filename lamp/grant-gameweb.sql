@@ -8,7 +8,7 @@ GRANT SELECT ON core.catalog TO 'gameweb'@'localhost';
 GRANT SELECT, INSERT ON core.board_thread TO 'gameweb'@'localhost';
 GRANT SELECT, INSERT ON core.board_post TO 'gameweb'@'localhost';
 GRANT SELECT, INSERT, DELETE ON core.message TO 'gameweb'@'localhost';
-GRANT INSERT ON core.operator_audit TO 'gameweb'@'localhost';
+GRANT SELECT, INSERT ON core.operator_audit TO 'gameweb'@'localhost';
 
 -- Signup and the admin user list. gameweb may insert a password hash.
 -- It may update only the application-admin flag.

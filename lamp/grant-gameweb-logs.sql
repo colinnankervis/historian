@@ -1,0 +1,12 @@
+-- Read-only game logs for the admin Logs page. gameweb may not insert,
+-- update, or delete these tables. The active-player select omits key_hash.
+-- game_alpha is the sample name. This file is the privilege list.
+-- core.grant_game_accounts applies it to the catalog database_name.
+-- gamed_provision has EXECUTE on that procedure and no GRANT OPTION.
+-- The master skips every GRANT line.
+
+GRANT SELECT (id, user_id, expires_at, non_expiring, created_at)
+  ON game_alpha.active_player TO 'gameweb'@'localhost';
+GRANT SELECT ON game_alpha.agent_log TO 'gameweb'@'localhost';
+GRANT SELECT ON game_alpha.communication_log TO 'gameweb'@'localhost';
+GRANT SELECT ON game_alpha.simulation_log TO 'gameweb'@'localhost';

@@ -3,7 +3,8 @@
 -- This script does not read or write core.catalog.
 --
 -- Run as the operator. The provisioning account can create these
--- tables and cannot grant to gameweb.
+-- tables. It has no GRANT OPTION. core.grant_game_accounts applies
+-- the privileges in the GRANT tail. The master skips every GRANT line.
 --
 -- game_alpha is the debug name. Change every game_alpha in this file
 -- and in drop-game.sql when the catalog row uses another database name.
@@ -117,7 +118,9 @@ CREATE TABLE IF NOT EXISTS agent_log (
   CONSTRAINT agent_log_agent FOREIGN KEY (agent_id) REFERENCES agent (id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- Board and messages only. Logs stay with the daemon accounts.
+-- Board and messages. This tail is the privilege list for these tables.
+-- core.grant_game_accounts applies the same privileges. The master
+-- skips every GRANT line.
 GRANT SELECT, INSERT ON game_alpha.board_thread TO 'gameweb'@'localhost';
 GRANT SELECT, INSERT ON game_alpha.board_post TO 'gameweb'@'localhost';
 GRANT SELECT, INSERT, DELETE ON game_alpha.message TO 'gameweb'@'localhost';

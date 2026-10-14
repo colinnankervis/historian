@@ -1,0 +1,99 @@
+-- Apply the per-database privilege list to one catalog database.
+-- The lists stay in lamp/grant-gameweb-active.sql,
+-- lamp/grant-gameweb-logs.sql, lamp/grant-comm.sql, and the GRANT
+-- tail of lamp/bootstrap-game.sql. This procedure is what applies them.
+--
+-- SQL SECURITY DEFINER. The definer is colin@localhost.
+-- gamed_provision has EXECUTE on this procedure and no GRANT OPTION.
+-- The master creates the tables, calls this procedure, and skips
+-- every GRANT line. Until that call lands, run this procedure once
+-- for each new catalog database_name, after its tables exist.
+--
+-- The argument is the catalog database_name. A leading letter, then
+-- letters, digits, and underscore, at most 32 characters. core, mysql,
+-- information_schema, performance_schema, and sys are refused.
+-- The identifier is quoted only after that check.
+--
+-- This procedure does not create users, set passwords, create or drop
+-- databases, write the catalog, or mark a row ready. GRANT is
+-- idempotent. A missing named table fails the call.
+-- SELECT on core.membership for gamed_comm stays in lamp/grant-comm.sql.
+
+DELIMITER //
+
+CREATE OR REPLACE DEFINER='colin'@'localhost'
+PROCEDURE core.grant_game_accounts (IN p_database VARCHAR(64))
+SQL SECURITY DEFINER
+COMMENT 'Apply per-database grants for one catalog database'
+BEGIN
+  DECLARE n INT DEFAULT 0;
+
+  BEGIN
+    DECLARE CONTINUE HANDLER FOR 1243 BEGIN END;
+    DEALLOCATE PREPARE hg_grant;
+  END;
+
+  IF p_database IS NULL
+     OR CHAR_LENGTH(p_database) < 1
+     OR CHAR_LENGTH(p_database) > 32
+     OR p_database NOT REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'
+     OR p_database REGEXP '[^A-Za-z0-9_]'
+     OR LOWER(p_database) IN (
+          'core',
+          'mysql',
+          'information_schema',
+          'performance_schema',
+          'sys'
+        )
+  THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'database name refused';
+  END IF;
+
+  WHILE n < 10 DO
+    SET n = n + 1;
+    SET @hg_sql = CASE n
+      WHEN 1 THEN CONCAT(
+        'GRANT INSERT ON `', p_database,
+        '`.active_player TO ''gameweb''@''localhost''')
+      WHEN 2 THEN CONCAT(
+        'GRANT SELECT (id, user_id, expires_at, non_expiring, created_at) ON `',
+        p_database, '`.active_player TO ''gameweb''@''localhost''')
+      WHEN 3 THEN CONCAT(
+        'GRANT SELECT ON `', p_database,
+        '`.agent_log TO ''gameweb''@''localhost''')
+      WHEN 4 THEN CONCAT(
+        'GRANT SELECT ON `', p_database,
+        '`.communication_log TO ''gameweb''@''localhost''')
+      WHEN 5 THEN CONCAT(
+        'GRANT SELECT ON `', p_database,
+        '`.simulation_log TO ''gameweb''@''localhost''')
+      WHEN 6 THEN CONCAT(
+        'GRANT SELECT, INSERT ON `', p_database,
+        '`.board_thread TO ''gameweb''@''localhost''')
+      WHEN 7 THEN CONCAT(
+        'GRANT SELECT, INSERT ON `', p_database,
+        '`.board_post TO ''gameweb''@''localhost''')
+      WHEN 8 THEN CONCAT(
+        'GRANT SELECT, INSERT, DELETE ON `', p_database,
+        '`.message TO ''gameweb''@''localhost''')
+      WHEN 9 THEN CONCAT(
+        'GRANT SELECT ON `', p_database,
+        '`.active_player TO ''gamed_comm''@''localhost''')
+      WHEN 10 THEN CONCAT(
+        'GRANT INSERT ON `', p_database,
+        '`.communication_log TO ''gamed_comm''@''localhost''')
+    END;
+    PREPARE hg_grant FROM @hg_sql;
+    EXECUTE hg_grant;
+    DEALLOCATE PREPARE hg_grant;
+  END WHILE;
+
+  SET @hg_sql = NULL;
+END
+//
+
+DELIMITER ;
+
+GRANT EXECUTE ON PROCEDURE core.grant_game_accounts
+  TO 'gamed_provision'@'localhost';
