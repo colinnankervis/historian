@@ -55,7 +55,7 @@ BEGIN
     SET n = n + 1;
     SET @hg_sql = CASE n
       WHEN 1 THEN CONCAT(
-        'GRANT INSERT ON `', p_database,
+        'GRANT INSERT, UPDATE ON `', p_database,
         '`.active_player TO ''gameweb''@''localhost''')
       WHEN 2 THEN CONCAT(
         'GRANT SELECT (id, user_id, expires_at, non_expiring, created_at) ON `',
@@ -79,7 +79,7 @@ BEGIN
         'GRANT SELECT, INSERT, DELETE ON `', p_database,
         '`.message TO ''gameweb''@''localhost''')
       WHEN 9 THEN CONCAT(
-        'GRANT SELECT ON `', p_database,
+        'GRANT SELECT, DELETE ON `', p_database,
         '`.active_player TO ''gamed_comm''@''localhost''')
       WHEN 10 THEN CONCAT(
         'GRANT INSERT ON `', p_database,
