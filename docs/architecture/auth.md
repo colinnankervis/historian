@@ -128,6 +128,16 @@ opcode. `POST /join.php` stays as written above. After the person or
 `--game` picks one id from this list, the client posts that
 `catalog_id` to `/join.php`.
 
+A listed game can still fail at join. The missing grant is the
+reason. `gameweb` needs `INSERT` on that catalog database's
+`active_player` table. `gamed_comm` needs `SELECT` on that table and
+`INSERT` on that database's `communication_log`. The master creates
+the database and does not grant. `gamed_provision` has no `GRANT
+OPTION`. The operator runs `lamp/grant-gameweb-active.sql` and
+`lamp/grant-comm.sql` once for each catalog `database_name`, after
+that database exists. Those files are samples. Their database name
+is `game_alpha`. One lab database is not enough for the next game.
+
 Join
 ----
 
