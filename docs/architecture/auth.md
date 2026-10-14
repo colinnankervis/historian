@@ -39,9 +39,10 @@ That stored value is 64 lowercase hex characters. There is no salt.
 The communication daemon uses that same hash. It is not
 `password_hash`. `password_hash` stays on the website password.
 `non_expiring` is 0. `expires_at` is `UTC_TIMESTAMP()` plus 24 hours.
-A null expiry is denied by the daemon. The insert adds a row. It
-does not delete older rows. `gameweb` may insert that row. It does
-not write catalog state, port, or opcode.
+A null expiry is denied by the daemon. There is one row per user id.
+The join updates the existing row for that user id (or inserts if
+none). It does not leave older keys. `gameweb` may insert and update
+that row. It does not write catalog state, port, or opcode.
 
 The catalog row must be `ready`, with `opcode` NULL and
 `published_port` set. The host in the response is `bind_address`
@@ -132,11 +133,11 @@ A listed game can still fail at join. The missing grant is the
 reason. The grant is once per catalog database, after its tables
 exist and before the first join. It is not per player. Join, the
 Players pane, and the communication daemon do not grant.
-`gameweb` inserts the key row. It may select `id`, `user_id`,
+`gameweb` inserts or updates the key row. It may select `id`, `user_id`,
 `expires_at`, `non_expiring`, and `created_at` on `active_player`.
-That select omits `key_hash`. `gameweb` may not update or delete
+That select omits `key_hash`. `gameweb` may not delete
 `active_player`, and may not write catalog state, port, opcode, or
-heartbeat. `gamed_comm` reads `active_player` and may insert
+heartbeat. `gamed_comm` reads and deletes `active_player` and may insert
 `communication_log`. `SELECT` on `core.membership` for `gamed_comm`
 stays the one-time grant in `lamp/grant-comm.sql`. `gamed_sim` may
 insert `simulation_log`. Its password is in `/etc/gamed/sim.cnf`.
@@ -173,8 +174,9 @@ logs the denial and closes the connection. There is no error body.
 A hint from PHP to the master is not authorization. The row is the
 authorization.
 
-Logout or expiry invalidates the active-player row. An agent session
-may be marked non-expiring. It uses the same path.
+Logout or expiry invalidates the active-player row. The communication
+daemon deletes the row on disconnection. An agent session may be
+marked non-expiring. It uses the same path.
 
 This file is the handoff. It does not define the view protocol, and
 it does not define control opcodes. Those live in the protocol
