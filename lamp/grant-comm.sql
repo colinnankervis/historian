@@ -1,9 +1,11 @@
--- Communication login. Run as the operator, after the game database exists.
--- gamed_provision has no GRANT OPTION. The master does not run this file.
--- Replace the password. Substitute the catalog database_name.
--- game_alpha is the sample name. A grant for one lab database is not
--- enough for the next game.
--- The password belongs in /etc/gamed/comm.cnf, mode 0400, not on the command line.
+-- Communication login. Run the account and the membership grant once,
+-- as the operator. The password belongs in /etc/gamed/comm.cnf, mode 0400,
+-- not on the command line.
+-- gamed_provision has no GRANT OPTION.
+-- SELECT on core.membership stays this one-time grant.
+-- The two game-database lines are the privilege list. Their sample name
+-- is game_alpha. core.grant_game_accounts applies them to the catalog
+-- database_name. The master skips every GRANT line.
 
 CREATE USER IF NOT EXISTS 'gamed_comm'@'localhost' IDENTIFIED BY 'replace-me';
 

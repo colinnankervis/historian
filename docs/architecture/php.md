@@ -66,6 +66,19 @@ they master. The membership role is `member`. The pane does not
 grant game master. A master does not grant roles and does not
 start a game. The same master moderates that game's board.
 
+Logs
+----
+
+The Logs item on the rail is for an application admin. The pane
+shows `operator_audit` in a scroller. Below it, a game selector
+fills a bento of that game's active players, agent log,
+communication log, and simulation log, each in a scroller. The
+active-player list does not include the key hash. `gameweb` may
+select these rows and may not write them. The per-game select is
+the privilege list in `lamp/grant-gameweb-logs.sql`.
+`core.grant_game_accounts` applies it. `gamed_provision` has
+`EXECUTE` on that procedure and no `GRANT OPTION`.
+
 Boards
 ------
 

@@ -1,9 +1,8 @@
--- Join inserts one active-player row. Run as the operator, after the
--- game database exists. gameweb may not update or delete that table.
--- This does not grant catalog state, port, or opcode.
--- game_alpha is the sample name. Substitute the catalog database_name.
--- A grant for one lab database is not enough for the next game.
--- The master creates the database and does not run this file.
--- gamed_provision has no GRANT OPTION.
+-- Join inserts one active-player row. gameweb may not update or delete
+-- that table, and may not write catalog state, port, opcode, or heartbeat.
+-- game_alpha is the sample name. This file is the privilege list.
+-- core.grant_game_accounts applies it to the catalog database_name.
+-- gamed_provision has EXECUTE on that procedure and no GRANT OPTION.
+-- The master skips every GRANT line.
 
 GRANT INSERT ON game_alpha.active_player TO 'gameweb'@'localhost';
