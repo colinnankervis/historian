@@ -3,7 +3,7 @@
 -- not on the command line.
 -- gamed_provision has no GRANT OPTION.
 -- SELECT on core.membership stays this one-time grant.
--- The two game-database lines are the privilege list. Their sample name
+-- The game-database lines are the privilege list. Their sample name
 -- is game_alpha. core.grant_game_accounts applies them to the catalog
 -- database_name. The master skips every GRANT line.
 -- gamed_comm selects active_player and deletes that row on disconnect.
