@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS active_player (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY active_player_key (key_hash),
-  KEY active_player_user (user_id),
+  UNIQUE KEY active_player_user (user_id),
   CONSTRAINT active_player_non_expiring CHECK (non_expiring IN (0, 1)),
   CONSTRAINT active_player_user FOREIGN KEY (user_id) REFERENCES core.users (id)
 ) ENGINE=InnoDB;
@@ -120,7 +120,7 @@ CREATE TABLE IF NOT EXISTS agent_log (
 
 -- Board and messages. This tail is the privilege list for these tables.
 -- core.grant_game_accounts applies the same privileges. The master
--- skips every GRANT line.
+-- calls that procedure and skips every GRANT line.
 GRANT SELECT, INSERT ON game_alpha.board_thread TO 'gameweb'@'localhost';
 GRANT SELECT, INSERT ON game_alpha.board_post TO 'gameweb'@'localhost';
 GRANT SELECT, INSERT, DELETE ON game_alpha.message TO 'gameweb'@'localhost';

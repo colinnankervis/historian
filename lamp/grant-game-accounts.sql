@@ -7,8 +7,8 @@
 -- SQL SECURITY DEFINER. The definer is colin@localhost.
 -- gamed_provision has EXECUTE on this procedure and no GRANT OPTION.
 -- The master creates the tables, calls this procedure, and skips
--- every GRANT line. Until that call lands, run this procedure once
--- for each new catalog database_name, after its tables exist.
+-- every GRANT line. Run it once for a database created before that
+-- call, after its tables exist.
 --
 -- The argument is the catalog database_name. A leading letter, then
 -- letters, digits, and underscore, at most 32 characters. core, mysql,
@@ -55,7 +55,7 @@ BEGIN
     SET n = n + 1;
     SET @hg_sql = CASE n
       WHEN 1 THEN CONCAT(
-        'GRANT INSERT ON `', p_database,
+        'GRANT INSERT, UPDATE ON `', p_database,
         '`.active_player TO ''gameweb''@''localhost''')
       WHEN 2 THEN CONCAT(
         'GRANT SELECT (id, user_id, expires_at, non_expiring, created_at) ON `',
@@ -79,7 +79,7 @@ BEGIN
         'GRANT SELECT, INSERT, DELETE ON `', p_database,
         '`.message TO ''gameweb''@''localhost''')
       WHEN 9 THEN CONCAT(
-        'GRANT SELECT ON `', p_database,
+        'GRANT SELECT, DELETE ON `', p_database,
         '`.active_player TO ''gamed_comm''@''localhost''')
       WHEN 10 THEN CONCAT(
         'GRANT INSERT ON `', p_database,

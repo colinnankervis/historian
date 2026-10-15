@@ -47,9 +47,11 @@ update or delete these rows.
 Game database
 -------------
 
-Active-player rows. SHA-256 of the raw game key, stored as 64
-lowercase hex characters, plus expiry and user id. Non-expiring
-flag for agent sessions. The raw key is not stored.
+Active-player rows. One row per `user_id`. SHA-256 of the raw game
+key, stored as 64 lowercase hex characters, plus expiry and user id.
+Join updates that row in place. Disconnect deletes it. Non-expiring
+flag for agent sessions. The raw key is not stored. `expires_at` is
+a 24-hour safety net.
 
 Persistent player state. Location and other stats the simulation
 writes.
@@ -77,7 +79,10 @@ Privileges
 heartbeat, or publish an endpoint.
 
 The master daemon account does DDL and those status writes. It
-clears `opcode` when the row is finished. The
+calls `core.grant_game_accounts` after the tables exist, and
+`core.remove_game_row` after it has dropped the database. It
+clears `opcode` when the row is finished. A successful delete
+removes the row instead. The
 communication, simulation, and agent accounts write their own logs
 and read what their job requires. They do not advance the catalog.
 

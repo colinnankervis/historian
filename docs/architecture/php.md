@@ -30,8 +30,9 @@ client posts the picked catalog id to `/join.php`.
 Join
 ----
 
-Checks the password. Checks membership. Draws the key. Inserts the
-hash in that game's active-player table, expiring in 24 hours.
+Checks the password. Checks membership. Draws the key. Writes the
+hash into that game's one active-player row for this user, expiring
+in 24 hours. Join updates the row in place. Disconnect deletes it.
 The host is `bind_address` in the topology file. The port is the
 catalog `published_port`. Returns the raw key and that pair. Does
 not send the role as an authority. The three response lines are in
@@ -56,9 +57,11 @@ it does not mark the game ready. A late daemon can still finish
 the row. The next page load will see it.
 
 Start, stop, restart, and delete are the same shape. `delete` is
-the teardown request. The master writes `destroy-requested` and
-only then drops the database. `gameweb` does not advance the row
-and does not choose the port.
+the teardown request. The master writes `destroy-requested`, drops
+the database, and then removes the catalog row. `gameweb` does not
+advance the row and does not choose the port. The live poll still
+reports a missing row as an error. A finished delete is that missing
+row, so the notice has to become the success.
 
 The Players pane adds or removes a player. Application admin may
 do that on any catalog game. A game master may do that on a game
@@ -73,9 +76,9 @@ The Logs item on the rail is for an application admin. The pane
 shows `operator_audit` in a scroller. Below it, a game selector
 fills a bento of that game's active players, agent log,
 communication log, and simulation log, each in a scroller. The
-active-player list does not include the key hash. `gameweb` may
-select these rows and may not write them. The per-game select is
-the privilege list in `lamp/grant-gameweb-logs.sql`.
+active-player list does not include the key hash. `gameweb`
+selects these rows and does not write the log tables. The per-game
+select is the privilege list in `lamp/grant-gameweb-logs.sql`.
 `core.grant_game_accounts` applies it. `gamed_provision` has
 `EXECUTE` on that procedure and no `GRANT OPTION`.
 

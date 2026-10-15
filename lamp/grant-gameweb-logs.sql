@@ -1,5 +1,7 @@
--- Read-only game logs for the admin Logs page. gameweb may not insert,
--- update, or delete these tables. The active-player select omits key_hash.
+-- Read-only selects for the admin Logs page. The active-player select
+-- omits key_hash. Insert and update on active_player are in
+-- lamp/grant-gameweb-active.sql. gameweb may not insert, update, or
+-- delete the log tables.
 -- game_alpha is the sample name. This file is the privilege list.
 -- core.grant_game_accounts applies it to the catalog database_name.
 -- gamed_provision has EXECUTE on that procedure and no GRANT OPTION.

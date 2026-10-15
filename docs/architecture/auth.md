@@ -39,8 +39,10 @@ That stored value is 64 lowercase hex characters. There is no salt.
 The communication daemon uses that same hash. It is not
 `password_hash`. `password_hash` stays on the website password.
 `non_expiring` is 0. `expires_at` is `UTC_TIMESTAMP()` plus 24 hours.
-A null expiry is denied by the daemon. The insert adds a row. It
-does not delete older rows. `gameweb` may insert that row. It does
+A null expiry is denied by the daemon. There is one `active_player`
+row per `user_id`. Join updates that row in place. Disconnect
+deletes it. `expires_at` remains a 24-hour safety net. `gameweb`
+may insert and update that row. It does not delete it, and it does
 not write catalog state, port, or opcode.
 
 The catalog row must be `ready`, with `opcode` NULL and
@@ -132,12 +134,12 @@ A listed game can still fail at join. The missing grant is the
 reason. The grant is once per catalog database, after its tables
 exist and before the first join. It is not per player. Join, the
 Players pane, and the communication daemon do not grant.
-`gameweb` inserts the key row. It may select `id`, `user_id`,
-`expires_at`, `non_expiring`, and `created_at` on `active_player`.
-That select omits `key_hash`. `gameweb` may not update or delete
-`active_player`, and may not write catalog state, port, opcode, or
-heartbeat. `gamed_comm` reads `active_player` and may insert
-`communication_log`. `SELECT` on `core.membership` for `gamed_comm`
+`gameweb` inserts and updates the key row. It may select `id`,
+`user_id`, `expires_at`, `non_expiring`, and `created_at` on
+`active_player`. That select omits `key_hash`. `gameweb` may not
+delete `active_player`, and may not write catalog state, port,
+opcode, or heartbeat. `gamed_comm` reads `active_player` and
+deletes that row on disconnect. It may insert `communication_log`. `SELECT` on `core.membership` for `gamed_comm`
 stays the one-time grant in `lamp/grant-comm.sql`. `gamed_sim` may
 insert `simulation_log`. Its password is in `/etc/gamed/sim.cnf`.
 `lamp/grant-sim.sql` creates that account once.
@@ -150,10 +152,13 @@ name is `game_alpha`. `core.grant_game_accounts` applies them. The
 procedure takes the catalog `database_name`. `gamed_provision` has
 `EXECUTE` on that procedure and no `GRANT OPTION`. The master keeps
 `CREATE TABLE`. It has no `GRANT OPTION` and skips every `GRANT`
-line. The server calls the procedure after it creates the tables
-and before it marks the catalog row ready. Until that call lands,
-a newly created game is granted only when this procedure is run
-for it.
+line. It calls the procedure after it creates the tables and before
+it marks the catalog row ready. A database created before that call
+was granted by running the procedure once for its database name.
+After the master drops a database it calls `core.remove_game_row`,
+which deletes one `destroy-requested` catalog row and does not drop
+the database. `gamed_provision` has `EXECUTE` on that procedure and
+no `DELETE` on `core.catalog`.
 
 Join
 ----
