@@ -47,15 +47,12 @@ update or delete these rows.
 Game database
 -------------
 
-Active-player rows. One row per user id. SHA-256 of the raw game key,
-stored as 64 lowercase hex characters, plus expiry and user id.
-Non-expiring flag for agent sessions. The raw key is not stored.
-Join updates the row in place for that user id. Disconnect deletes
-the row. Expiry remains a safety net.
+Active-player rows. SHA-256 of the raw game key, stored as 64
+lowercase hex characters, plus expiry and user id. Non-expiring
+flag for agent sessions. The raw key is not stored.
 
 Persistent player state. Location and other stats the simulation
-writes. Currently unused by the daemons; game state lives in shared
-memory.
+writes.
 
 In-game board and private messages.
 
@@ -77,14 +74,12 @@ Privileges
 `gameweb` does DML. It may insert a pending catalog row and set
 `opcode`. It may read host, port, and config name. It may not clear
 `opcode`, create or drop a database, advance status, refresh a
-heartbeat, or publish an endpoint. It may insert and update
-`active_player`.
+heartbeat, or publish an endpoint.
 
 The master daemon account does DDL and those status writes. It
 clears `opcode` when the row is finished. The
 communication, simulation, and agent accounts write their own logs
-and read what their job requires. The communication account may
-delete `active_player` on disconnect. They do not advance the catalog.
+and read what their job requires. They do not advance the catalog.
 
 Bootstrap SQL may create these databases and tables. It is not a
 second writer of completion. A script that marks a catalog row ready

@@ -12,7 +12,6 @@
 -- The board and message tables match core. Identity stays in core.users.
 -- key_hash is SHA-256 of the 32 raw key bytes, 64 lowercase hex
 -- characters, no salt. The raw key is not stored.
--- One row per user_id. Join updates in place; disconnect deletes.
 -- player_state has location. schema.md leaves other stats unnamed.
 
 CREATE DATABASE IF NOT EXISTS game_alpha
@@ -29,8 +28,8 @@ CREATE TABLE IF NOT EXISTS active_player (
   non_expiring TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY active_player_user (user_id),
   UNIQUE KEY active_player_key (key_hash),
+  KEY active_player_user (user_id),
   CONSTRAINT active_player_non_expiring CHECK (non_expiring IN (0, 1)),
   CONSTRAINT active_player_user FOREIGN KEY (user_id) REFERENCES core.users (id)
 ) ENGINE=InnoDB;
