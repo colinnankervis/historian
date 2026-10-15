@@ -51,7 +51,7 @@ BEGIN
       SET MESSAGE_TEXT = 'database name refused';
   END IF;
 
-  WHILE n < 11 DO
+  WHILE n < 13 DO
     SET n = n + 1;
     SET @hg_sql = CASE n
       WHEN 1 THEN CONCAT(
@@ -87,6 +87,12 @@ BEGIN
       WHEN 11 THEN CONCAT(
         'GRANT INSERT ON `', p_database,
         '`.simulation_log TO ''gamed_sim''@''localhost''')
+      WHEN 12 THEN CONCAT(
+        'GRANT DELETE ON `', p_database,
+        '`.active_player TO ''gamed_comm''@''localhost''')
+      WHEN 13 THEN CONCAT(
+        'GRANT UPDATE (expires_at) ON `', p_database,
+        '`.active_player TO ''gamed_comm''@''localhost''')
     END;
     PREPARE hg_grant FROM @hg_sql;
     EXECUTE hg_grant;

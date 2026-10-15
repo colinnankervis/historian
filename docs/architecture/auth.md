@@ -136,8 +136,9 @@ Players pane, and the communication daemon do not grant.
 `expires_at`, `non_expiring`, and `created_at` on `active_player`.
 That select omits `key_hash`. `gameweb` may not update or delete
 `active_player`, and may not write catalog state, port, opcode, or
-heartbeat. `gamed_comm` reads `active_player` and may insert
-`communication_log`. `SELECT` on `core.membership` for `gamed_comm`
+heartbeat. `gamed_comm` reads `active_player`, updates
+`expires_at`, and deletes that row. It does not update `key_hash`.
+It may insert `communication_log`. `SELECT` on `core.membership` for `gamed_comm`
 stays the one-time grant in `lamp/grant-comm.sql`. `gamed_sim` may
 insert `simulation_log`. Its password is in `/etc/gamed/sim.cnf`.
 `lamp/grant-sim.sql` creates that account once.

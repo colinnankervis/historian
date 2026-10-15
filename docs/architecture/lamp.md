@@ -32,8 +32,9 @@ status.
 The master daemon connects as a provisioning account. That account
 runs DDL, heartbeats, and endpoint updates. Communication,
 simulation, and agent accounts are narrower: their logs, and the
-reads their job needs. `gamed_comm` reads `active_player` and
-inserts `communication_log`. `gamed_sim` inserts `simulation_log`.
+reads their job needs. `gamed_comm` reads `active_player`, updates
+`expires_at`, deletes that row, and inserts `communication_log`.
+It does not update `key_hash`. `gamed_sim` inserts `simulation_log`.
 The simulation password is in `/etc/gamed/sim.cnf`.
 
 No account at `%`. No `root` grant except localhost.
