@@ -85,15 +85,20 @@ CREATE TABLE IF NOT EXISTS communication_log (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY communication_log_user (user_id),
-  CONSTRAINT communication_log_kind CHECK (event_kind IN ('request', 'connection', 'disconnection', 'denial')),
+  CONSTRAINT communication_log_kind CHECK (event_kind IN ('request', 'connection', 'disconnection', 'denial', 'disconnect_client', 'disconnect_idle', 'disconnect_expiry', 'disconnect_second_login', 'disconnect_error')),
   CONSTRAINT communication_log_user FOREIGN KEY (user_id) REFERENCES core.users (id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS simulation_log (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   event_kind VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  actor_user_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  action VARCHAR(32) NOT NULL,
+  target VARCHAR(64) NULL DEFAULT NULL,
+  outcome VARCHAR(32) NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
+  KEY simulation_log_actor (actor_user_id),
   CONSTRAINT simulation_log_kind CHECK (event_kind IN ('scheduled', 'external', 'action'))
 ) ENGINE=InnoDB;
 

@@ -7,6 +7,10 @@
 -- is game_alpha. core.grant_game_accounts applies them to the catalog
 -- database_name. The master skips every GRANT line.
 -- gamed_comm selects active_player and deletes that row on disconnect.
+-- It inserts communication_log and does not update or delete that
+-- table. event_kind is request, connection, disconnection, denial,
+-- disconnect_client, disconnect_idle, disconnect_expiry,
+-- disconnect_second_login, or disconnect_error.
 
 CREATE USER IF NOT EXISTS 'gamed_comm'@'localhost' IDENTIFIED BY 'replace-me';
 

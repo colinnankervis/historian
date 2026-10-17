@@ -58,12 +58,16 @@ writes.
 
 In-game board and private messages.
 
-Communication log. Requests, connections, disconnections, and
-denials. A denial row has no user id, no key, and no hash.
+Communication log. Event kind and an optional user id. The kinds
+are `request`, `connection`, `disconnection`, `denial`,
+`disconnect_client`, `disconnect_idle`, `disconnect_expiry`,
+`disconnect_second_login`, and `disconnect_error`. A denial row
+has no user id, no key, and no hash.
 
-Simulation log. The row is the kind and the timestamp. The
-simulation account inserts it. The kinds are `scheduled`,
-`external`, and `action`. `scheduled` and `external` stay legal.
+Simulation log. The simulation account inserts it. `event_kind`
+is `scheduled`, `external`, or `action`. The row also records
+`actor_user_id` when a user did it, `action`, an optional
+`target`, and `outcome`. `scheduled` and `external` stay legal.
 
 Agent log. Tasks from the AI agent daemon.
 
