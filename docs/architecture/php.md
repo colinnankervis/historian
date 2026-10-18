@@ -53,8 +53,9 @@ signal. Create and delete do DDL.
 
 If the deadline arrives and `opcode` is still set, PHP reports
 failure and leaves the row alone. It does not clear `opcode` and
-it does not mark the game ready. A late daemon can still finish
-the row. The next page load will see it.
+it does not mark the game ready. The next master start clears
+that opcode and does not run the command. The next page load
+shows the state the row already had.
 
 Start, stop, restart, and delete are the same shape. `delete` is
 the teardown request. The master writes `destroy-requested`, drops
