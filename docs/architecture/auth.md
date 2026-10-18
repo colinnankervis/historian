@@ -150,7 +150,9 @@ The privilege lists stay in `lamp/grant-gameweb-active.sql`,
 `lamp/bootstrap-game.sql`. Their sample database
 name is `game_alpha`. `core.grant_game_accounts` applies them. The
 procedure takes the catalog `database_name`. `gamed_provision` has
-`EXECUTE` on that procedure and no `GRANT OPTION`. The master keeps
+`EXECUTE` on that procedure and no `GRANT OPTION`. It may insert
+`core.operator_audit` (`actor`, `target`, `action`, `outcome`) when
+a game config omits `ruleset_name` or `map_location`. The master keeps
 `CREATE TABLE`. It has no `GRANT OPTION` and skips every `GRANT`
 line. It calls the procedure after it creates the tables and before
 it marks the catalog row ready. A database created before that call
