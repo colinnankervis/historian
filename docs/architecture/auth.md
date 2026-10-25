@@ -47,7 +47,7 @@ not write catalog state, port, or opcode.
 
 The catalog row must be `ready`, with `opcode` NULL and
 `published_port` set. The host in the response is `bind_address`
-from `/etc/gamed/topology.conf`. The port is that published port.
+from `/etc/gamed/master.conf`. The port is that published port.
 PHP does not read `core.hosts` for this response. It does not send
 the control key, the stored hash, or the role.
 

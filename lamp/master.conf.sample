@@ -1,4 +1,4 @@
-# Sample topology. Copy to /etc/gamed/topology.conf
+# Sample topology. Copy to /etc/gamed/master.conf
 # mode 0440, group www-data. PHP can read it and cannot write it.
 # The provisioning credential file stays mode 0400.
 

@@ -11,7 +11,7 @@ GRANT SELECT ON core.catalog TO 'gamed_provision'@'localhost';
 GRANT UPDATE (state, host_id, published_port, game_heartbeat, opcode)
   ON core.catalog TO 'gamed_provision'@'localhost';
 
--- The master registers its host from topology.conf and refreshes
+-- The master registers its host from master.conf and refreshes
 -- the host heartbeat about once a minute.
 GRANT SELECT ON core.hosts TO 'gamed_provision'@'localhost';
 GRANT INSERT (host_id, display_name, address, heartbeat)

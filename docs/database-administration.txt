@@ -1,0 +1,300 @@
+Database administration
+=======================
+
+This is the lab road map from a running MariaDB to a panel that can
+sign in and ask the master to create a game. Installing and starting
+MariaDB itself is the distro documentation. On this host the server
+is MariaDB, the socket is /run/mysqld/mysqld.sock, and the client
+reaches it with --protocol=socket. Leave off -h. localhost in a
+credential file means that socket.
+
+The operator login is the passwordless Unix-socket account. The
+commands below use that login except the one bootstrap, which uses
+the provisioning credential file. --defaults-extra-file has to be
+the first argument to mysql.
+
+Passwords and the control key stay in /etc/gamed. They do not go in
+this file, on the command line, or in core.
+
+
+/etc/gamed
+----------
+
+The directory is mode 0750 and group www-data, so Apache can enter
+it and cannot list it as a stranger. Files PHP must read are mode
+0440 and group www-data. Files only a daemon reads are mode 0400.
+On this lab the owner is the operator account. The architecture
+notes call that owner gamed when the master runs as its own user.
+
+PHP, as the Apache worker, reads two of these files. The master
+reads master.conf, gamed.cnf, and control.key. The communication
+child reads comm.cnf. The simulation child reads sim.cnf. Apache
+cannot read the mode 0400 files.
+
+master.conf
+    Mode 0440, group www-data. The master reads this at startup.
+    It is the topology of this game host.
+
+    host_id is the row the master inserts into core.hosts.
+    display_name is that row's name. bind_address is the IPv4
+    address of the control listener and of the game ports.
+    php_peer is the only IPv4 address allowed to send a control
+    frame. credential_file is the master's MariaDB option file,
+    /etc/gamed/gamed.cnf. game_root is the directory of each
+    game's <config name>.conf, /home/gamed on this host.
+    control_port is the control listener. game_port_base and
+    game_port_count are the game ports. 9000 and 100 are ports
+    9000 through 9099.
+
+    A key the master does not know is ignored. mariadb_host and
+    run_dir are in the lab file and are not read. A missing
+    required value, or an address that is not IPv4, stops the
+    master before it listens.
+
+    This is the file PHP reads too. The old name topology.conf
+    is retired. Join reads bind_address. A control send reads
+    bind_address and control_port, and a create also reads
+    host_id. Mode 0440 and group www-data let PHP read it.
+    PHP cannot write it.
+
+gamed.cnf
+    Mode 0400. MariaDB option file for gamed_provision@localhost.
+    The master passes it as the client default file. The bootstrap
+    below uses the same file. The lab file has [client],
+    host=localhost, the socket, user=gamed_provision, and the
+    password. The account creates and drops databases and tables.
+    It has no GRANT OPTION. Its schema privileges are listed in
+    auth/provisioning.txt. lamp/grant-provision.sql adds the
+    catalog and host column updates, and the insert into
+    operator_audit that records a game config missing
+    ruleset_name or map_location.
+
+gameweb.cnf
+    Mode 0440, group www-data. PHP reads it. Apache's worker is
+    in group www-data, which is why this file is group-readable
+    and the daemon files are not.
+
+    [client] is the gameweb@localhost login: host, socket, user,
+    and password. lib/app.php connects through the socket to the
+    database core. That is the panel's only database login.
+    gameweb does row changes. It inserts a pending catalog row
+    and sets opcode. It does not create a database, and it does
+    not write state, host, port, or heartbeat.
+
+    [control] is the control-channel secret, one key= line of 64
+    hex digits. That is 32 bytes. The MariaDB client ignores this
+    section. PHP sends those bytes on the control connection.
+    The digits are the same value as control.key.
+
+control.key
+    Mode 0400. The master reads it. One key= line, the same 64
+    hex digits as gameweb.cnf [control]. The master refuses a
+    value of all zeros. The secret is not in master.conf and not
+    in core. Changing it is an edit of these two files and a
+    restart of the master. PHP reads its copy from gameweb.cnf,
+    so Apache does not need to read this file.
+
+comm.cnf
+    Mode 0400. MariaDB option file for gamed_comm@localhost.
+    The communication daemon reads it. The lab file has [client],
+    host=localhost, the socket, user=gamed_comm, and the password.
+    The account selects active_player, updates expires_at, deletes
+    that row on disconnect, and inserts communication_log. SELECT
+    on core.membership is a one-time grant. The per-game grants
+    are applied by core.grant_game_accounts after the game tables
+    exist.
+
+sim.cnf
+    Mode 0400. MariaDB option file for gamed_sim@localhost.
+    The simulation daemon reads it when it has a log row to write.
+    The lab file has [client], host=localhost, the socket,
+    user=gamed_sim, and the password. The account inserts
+    simulation_log and nothing else. core.grant_game_accounts
+    applies that insert per game database.
+
+
+Accounts, once
+--------------
+
+Create the four accounts before the first bootstrap, with the
+passwords that are already in the cnf files. Do not pass those
+passwords on the command line.
+
+gamed_provision needs the schema privileges in auth/provisioning.txt
+and no GRANT OPTION. gameweb needs no schema privileges. After core
+exists, the operator runs the lobby grants once:
+
+    mysql --protocol=socket < lamp/grant-gameweb.sql
+    mysql --protocol=socket < lamp/grant-provision.sql
+
+Those grants are stored for the account. Dropping core does not
+remove them. A later wipe does not run these two again.
+
+gamed_comm and gamed_sim are created once to match comm.cnf and
+sim.cnf. lamp/grant-comm.sql and lamp/grant-sim.sql still say
+IDENTIFIED BY 'replace-me' and grant on the sample database
+game_alpha. Leave those two files alone when the cnf passwords
+are already real. The durable piece that the procedure does not
+apply is:
+
+    GRANT SELECT ON core.membership TO 'gamed_comm'@'localhost';
+
+Per-game privileges are not applied by hand. The master creates
+the game tables, skips every GRANT line in its own SQL, and calls
+core.grant_game_accounts with that database name.
+
+
+Fresh core
+----------
+
+From the historian directory, as the operator. This replaces core.
+It drops users, the catalog, the host rows, the lobby board, and
+the two procedures. Game databases are separate. A game table that
+references core.users has to be dropped first, or the drop of core
+fails. Skip the drop when core is not there yet.
+
+    mysql --protocol=socket -e "DROP DATABASE core;"
+    mysql --defaults-extra-file=/etc/gamed/gamed.cnf --protocol=socket < lamp/bootstrap-core.sql
+    mysql --protocol=socket < lamp/seed-core.sql
+    mysql --protocol=socket < lamp/grant-game-accounts.sql
+    mysql --protocol=socket < lamp/remove-game-row.sql
+
+bootstrap-core.sql creates the empty core tables. It does not
+insert a row, and it does not mark a game ready. The provisioning
+account runs it. CREATE TABLE fails if the tables are already
+there, which is why the drop comes first.
+
+seed-core.sql runs once. It inserts gameadmin, application admin,
+with the testing password gameadmin, and one signup row in
+operator_audit. It does not insert a catalog row. A second run
+stops on that username.
+
+grant-game-accounts.sql installs core.grant_game_accounts and
+grants EXECUTE to gamed_provision. remove-game-row.sql installs
+core.remove_game_row and grants EXECUTE to the same account. The
+master calls the first after it creates a game database, and the
+second after it has dropped one. Both procedures are created by
+the operator. Dropping core removes them, so both scripts belong
+in every wipe.
+
+Confirm the seed:
+
+    mysql --protocol=socket -e "SELECT id, username, application_admin FROM core.users;"
+
+lamp/alter-catalog.sql is an old patch for a core that had no
+opcode column. The bootstrap already creates that column. Leave
+the patch alone.
+
+lamp/bootstrap-game.sql is the debug shape for the sample database
+game_alpha. It is not how a live game is created. The master
+creates each game database. Its CREATE TABLE is the copy compiled
+into that binary. When that copy is behind lamp/bootstrap-game.sql,
+lamp/alter-game-logs.sql is the catch-up for a database that
+already exists. Change game_alpha in that file to the catalog
+database_name.
+
+
+After the panel can sign in
+---------------------------
+
+Sign in as gameadmin. core.hosts is empty until the master starts
+and registers host_id from master.conf. A game is a catalog row
+the panel inserts, then a control message to bind_address on
+control_port. The master creates the database, calls
+core.grant_game_accounts, binds a port in the game-port range, and
+sets the catalog row ready. The panel does not write that ready
+state.
+
+The game config is /home/gamed/<config name>.conf when game_root
+is /home/gamed. The master has to be able to read it. People edit
+that tree. The panel does not.
+
+
+Separate hosts
+--------------
+
+Three machines. host1 runs Apache and PHP. host2 runs MariaDB.
+host3 runs the master and its communication and simulation
+children. One MariaDB still holds core and every game database.
+Players connect to host3. The panel on host1 reads and writes
+rows on host2, and sends control frames to host3.
+
+Each host has /etc/gamed only for the files its own processes
+read. The directory is mode 0750. A file PHP reads is mode 0440
+and group www-data. A file a daemon reads is mode 0400. Copying
+every cnf onto every host would put the daemon passwords on the
+web host.
+
+host1, the panel
+    gameweb.cnf and master.conf. No gamed.cnf, comm.cnf,
+    sim.cnf, or control.key. The pages read the control secret
+    from the [control] section of gameweb.cnf.
+
+    master.conf is the same file the master reads on host3.
+    bind_address and control_port are host3, so the control
+    frame goes to the master. host_id is the host3 row.
+    php_peer is host1. The master on host3 enforces that peer.
+
+    gameweb.cnf [client] names host2's lab address, user
+    gameweb, and the password. Leave the socket line out when
+    the server is another machine. [control] stays the same 64
+    hex digits as host3's control.key.
+
+    The current pages require a socket line in that file and
+    then connect to localhost through it. They do not use
+    host=. Apache and MariaDB stay on one machine until the
+    panel connects to host2.
+
+host2, the database
+    mysqld listens on host2's lab address. skip-networking
+    stays off. Port 3306 accepts host1 and host3 only. It is
+    not forwarded past the lab.
+
+    This host does not need /etc/gamed. The operator runs the
+    fresh-core scripts here through the local socket. The
+    client passwords live on host1 and host3.
+
+    Accounts are the same four users at the address MariaDB
+    sees for that client. gameweb is at host1.
+    gamed_provision, gamed_comm, and gamed_sim are at host3.
+    There is no % account. Privileges stay the lists already
+    described. They are not granted on *.* or a wildcard
+    database.
+
+    The lamp scripts and core.grant_game_accounts name
+    @localhost. That matches a socket client on host2. It does
+    not match TCP from host1 or host3. A game the current
+    procedure grants is granted to those socket accounts. The
+    host part of each account, and of each per-game grant, has
+    to name the client host before a daemon on host3 or the
+    panel on host1 can use it. EXECUTE on the two procedures
+    has the same limit: the script grants it to
+    gamed_provision@localhost.
+
+host3, the game host
+    master.conf, gamed.cnf, comm.cnf, sim.cnf, and control.key.
+    master.conf is readable by the account that runs the master.
+    bind_address is host3. php_peer is host1.
+    credential_file is /etc/gamed/gamed.cnf. game_root,
+    control_port, and the game-port range stay. mariadb_host in
+    this file is still ignored. The database address is the
+    host line in the three cnf files.
+
+    Each cnf is mode 0400, with host set to host2's lab address
+    and no socket line. The users are gamed_provision,
+    gamed_comm, and gamed_sim. The master, the communication
+    child, and the simulation child pass that file to the
+    client library and connect from there.
+
+    control.key is mode 0400 and the same 64 hex digits as
+    host1's [control] key. /home/gamed and the game config files
+    stay on this host. The panel never reads them.
+
+Traffic is four paths. host1 to host2 on 3306 as gameweb.
+host3 to host2 on 3306 as the three daemon accounts. host1 to
+host3 on control_port, which the master accepts because
+php_peer is host1. Players to host3 on the published game port.
+
+The single-host files earlier in this note use host=localhost,
+the socket, and accounts at localhost. Use those on one
+machine. Use this section when the three roles are split.
