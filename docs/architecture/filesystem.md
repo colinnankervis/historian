@@ -19,7 +19,8 @@ through 9099. It is operator configuration. A web request cannot
 change it.
 
 `master.conf` is mode `0440` and group `www-data`, so PHP can read
-the listener address. The provisioning credential file stays mode
+the listener address. The panel's path is `MASTER_CONF` in
+`/var/www/html/lib/app.php`. The provisioning credential file stays mode
 `0400`. PHP cannot read it. The communication daemon reads
 `/etc/gamed/comm.cnf`. The simulation daemon reads
 `/etc/gamed/sim.cnf`. Both are mode `0400`. `gamed_sim` inserts

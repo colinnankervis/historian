@@ -45,8 +45,9 @@ Credentials
 traversable by `www-data`. It holds the MariaDB credential files
 and `master.conf`. Credential files are mode `0400`.
 `master.conf` is mode `0440` and group `www-data`, so PHP can
-read it. Credentials stay out of the document root. PHP reads a
-file it cannot write.
+read it. The panel takes that path from `MASTER_CONF` in
+`/var/www/html/lib/app.php`. Credentials stay out of the document
+root. PHP reads a file it cannot write.
 
 Packages and the install proof are unchanged from the earlier note.
 `apache2`, `mariadb-server`, `php`, `libapache2-mod-php`, `php-mysql`.
