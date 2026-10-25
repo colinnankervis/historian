@@ -10,7 +10,7 @@
 -- It inserts communication_log and does not update or delete that
 -- table. event_kind is request, connection, disconnection, denial,
 -- disconnect_client, disconnect_idle, disconnect_expiry,
--- disconnect_second_login, or disconnect_error.
+-- disconnect_second_login, disconnect_error, or disconnect_kick.
 
 CREATE USER IF NOT EXISTS 'gamed_comm'@'localhost' IDENTIFIED BY 'replace-me';
 

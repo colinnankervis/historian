@@ -10,7 +10,7 @@ ALTER TABLE game_alpha.communication_log
   DROP CONSTRAINT IF EXISTS communication_log_kind;
 
 ALTER TABLE game_alpha.communication_log
-  ADD CONSTRAINT communication_log_kind CHECK (event_kind IN ('request', 'connection', 'disconnection', 'denial', 'disconnect_client', 'disconnect_idle', 'disconnect_expiry', 'disconnect_second_login', 'disconnect_error'));
+  ADD CONSTRAINT communication_log_kind CHECK (event_kind IN ('request', 'connection', 'disconnection', 'denial', 'disconnect_client', 'disconnect_idle', 'disconnect_expiry', 'disconnect_second_login', 'disconnect_error', 'disconnect_kick'));
 
 ALTER TABLE game_alpha.simulation_log
   ADD COLUMN IF NOT EXISTS actor_user_id BIGINT UNSIGNED NULL DEFAULT NULL AFTER event_kind,

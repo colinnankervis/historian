@@ -63,8 +63,8 @@ In-game board and private messages.
 Communication log. Event kind and an optional user id. The kinds
 are `request`, `connection`, `disconnection`, `denial`,
 `disconnect_client`, `disconnect_idle`, `disconnect_expiry`,
-`disconnect_second_login`, and `disconnect_error`. A denial row
-has no user id, no key, and no hash.
+`disconnect_second_login`, `disconnect_error`, and `disconnect_kick`.
+A denial row has no user id, no key, and no hash.
 
 Simulation log. The simulation account inserts it. `event_kind`
 is `scheduled`, `external`, or `action`. The row also records
