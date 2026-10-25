@@ -52,10 +52,13 @@ master.conf
     master before it listens.
 
     This is the file PHP reads too. The old name topology.conf
-    is retired. Join reads bind_address. A control send reads
-    bind_address and control_port, and a create also reads
-    host_id. Mode 0440 and group www-data let PHP read it.
-    PHP cannot write it.
+    is retired. The path is the constant MASTER_CONF in
+    /var/www/html/lib/app.php, beside DB_CNF. The lab value is
+    /etc/gamed/master.conf. A second panel changes MASTER_CONF
+    and DB_CNF in its own copy of that file. Join reads
+    bind_address. A control send reads bind_address and
+    control_port, and a create also reads host_id. Mode 0440
+    and group www-data let PHP read the file. PHP cannot write it.
 
 gamed.cnf
     Mode 0400. MariaDB option file for gamed_provision@localhost.
