@@ -33,7 +33,7 @@ Join
 Checks the password. Checks membership. Draws the key. Writes the
 hash into that game's one active-player row for this user, expiring
 in 24 hours. Join updates the row in place. Disconnect deletes it.
-The host is `bind_address` in the topology file. The port is the
+The host is `bind_address` in `/etc/gamed/master.conf`. The port is the
 catalog `published_port`. Returns the raw key and that pair. Does
 not send the role as an authority. The three response lines are in
 auth.md.

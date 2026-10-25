@@ -43,8 +43,8 @@ Credentials
 
 `/etc/gamed` on every cluster host is owned by `gamed` and
 traversable by `www-data`. It holds the MariaDB credential files
-and `topology.conf`. Credential files are mode `0400`.
-`topology.conf` is mode `0440` and group `www-data`, so PHP can
+and `master.conf`. Credential files are mode `0400`.
+`master.conf` is mode `0440` and group `www-data`, so PHP can
 read it. Credentials stay out of the document root. PHP reads a
 file it cannot write.
 
