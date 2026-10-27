@@ -85,17 +85,22 @@ gameweb.cnf
     not write state, host, port, or heartbeat.
 
     [control] is the control-channel secret, one key= line of 64
-    hex digits. That is 32 bytes. The MariaDB client ignores this
-    section. PHP sends those bytes on the control connection.
-    The digits are the same value as control.key.
+    hex digits. That is 32 bytes. Generate the digits with
+    openssl rand -hex 32. The MariaDB client ignores this
+    section. PHP sends those bytes on the control connection so
+    the admin pages can create, start, stop, restart, and delete
+    a game. The digits are the same value as control.key. The
+    master reads that file, and the pages read this section,
+    which is why the secret is written in both.
 
 control.key
     Mode 0400. The master reads it. One key= line, the same 64
-    hex digits as gameweb.cnf [control]. The master refuses a
-    value of all zeros. The secret is not in master.conf and not
-    in core. Changing it is an edit of these two files and a
-    restart of the master. PHP reads its copy from gameweb.cnf,
-    so Apache does not need to read this file.
+    hex digits as gameweb.cnf [control], from openssl rand -hex 32.
+    The master compares those bytes before it acts on a control
+    frame. It refuses a value of all zeros. The secret is not in
+    master.conf and not in core. Changing it is an edit of these
+    two files and a restart of the master. PHP reads its copy
+    from gameweb.cnf, so Apache does not need to read this file.
 
 comm.cnf
     Mode 0400. MariaDB option file for gamed_comm@localhost.
