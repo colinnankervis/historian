@@ -73,3 +73,5 @@ DELIMITER ;
 
 GRANT EXECUTE ON PROCEDURE core.remove_game_row
   TO 'gamed_provision'@'localhost';
+GRANT EXECUTE ON PROCEDURE core.remove_game_row
+  TO 'gamed_provision'@'%';

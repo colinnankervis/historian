@@ -91,6 +91,9 @@ clears `opcode` when the row is finished. A successful delete
 removes the row instead. The
 communication, simulation, and agent accounts write their own logs
 and read what their job requires. They do not advance the catalog.
+`gameweb`, `gamed_provision`, `gamed_comm`, and `gamed_sim` each
+exist at `@localhost` and at `@%`. The privileges in this section
+are the same on both rows. `@localhost` is the socket. `@%` is TCP.
 
 Bootstrap SQL may create these databases and tables. It is not a
 second writer of completion. A script that marks a catalog row ready

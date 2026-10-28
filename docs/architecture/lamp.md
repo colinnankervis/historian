@@ -14,10 +14,10 @@ One server
 One MariaDB installation. Inside it, `core` plus one database per
 game instance. A second mysqld is not part of this design.
 
-MariaDB is not public. Bind it to the lab address. Leave
-`skip-networking` off so other cluster hosts can connect. Do not
-forward port 3306. `localhost` means the Unix socket. Another host
-uses the lab address.
+MariaDB is not public. Bind it to the lab address when another
+host connects. Leave `skip-networking` off so those hosts can
+connect. Do not forward port 3306. `localhost` means the Unix
+socket. A credential `host` that is an IP is TCP to that address.
 
 Accounts
 --------
@@ -36,7 +36,20 @@ reads their job needs. `gamed_comm` reads `active_player`, deletes
 that row on disconnect, and inserts `communication_log`. `gamed_sim` inserts `simulation_log`.
 The simulation password is in `/etc/gamed/sim.cnf`.
 
-No account at `%`. No `root` grant except localhost.
+Each of `gameweb`, `gamed_provision`, `gamed_comm`, and `gamed_sim`
+is two rows with the same password and the same privileges.
+`@localhost` is the Unix socket. `@%` is TCP from any client
+address. `lamp/account-hosts.sql` copies the socket password onto
+`@%` and grants `gamed_provision` the schema privileges on both
+rows, before `core` exists. A later password change is applied to
+both rows. `host=localhost` selects the socket. An IP in `host`
+selects TCP, and the client uses TCP for that IP even when
+`--protocol=socket` is set. `-h localhost` on the command line
+selects the socket account. `bind-address` decides which interfaces
+accept TCP. The `@%` row does not open the port.
+
+The operator login stays the socket account. It is not copied to
+`@%`. No `root` grant except localhost.
 
 Credentials
 -----------

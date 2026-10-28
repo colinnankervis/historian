@@ -18,6 +18,7 @@
 -- This procedure does not create users, set passwords, create or drop
 -- databases, write the catalog, or mark a row ready. GRANT is
 -- idempotent. A missing named table fails the call.
+-- Each privilege is granted to @localhost and to @'%'.
 -- SELECT on core.membership for gamed_comm stays in lamp/grant-comm.sql.
 
 DELIMITER //
@@ -28,6 +29,8 @@ SQL SECURITY DEFINER
 COMMENT 'Apply per-database grants for one catalog database'
 BEGIN
   DECLARE n INT DEFAULT 0;
+  DECLARE h INT DEFAULT 0;
+  DECLARE host_name VARCHAR(16);
 
   BEGIN
     DECLARE CONTINUE HANDLER FOR 1243 BEGIN END;
@@ -51,52 +54,61 @@ BEGIN
       SET MESSAGE_TEXT = 'database name refused';
   END IF;
 
-  WHILE n < 13 DO
-    SET n = n + 1;
-    SET @hg_sql = CASE n
-      WHEN 1 THEN CONCAT(
-        'GRANT INSERT, UPDATE ON `', p_database,
-        '`.active_player TO ''gameweb''@''localhost''')
-      WHEN 2 THEN CONCAT(
-        'GRANT SELECT (id, user_id, expires_at, non_expiring, created_at) ON `',
-        p_database, '`.active_player TO ''gameweb''@''localhost''')
-      WHEN 3 THEN CONCAT(
-        'GRANT SELECT ON `', p_database,
-        '`.agent_log TO ''gameweb''@''localhost''')
-      WHEN 4 THEN CONCAT(
-        'GRANT SELECT ON `', p_database,
-        '`.communication_log TO ''gameweb''@''localhost''')
-      WHEN 5 THEN CONCAT(
-        'GRANT SELECT ON `', p_database,
-        '`.simulation_log TO ''gameweb''@''localhost''')
-      WHEN 6 THEN CONCAT(
-        'GRANT SELECT, INSERT ON `', p_database,
-        '`.board_thread TO ''gameweb''@''localhost''')
-      WHEN 7 THEN CONCAT(
-        'GRANT SELECT, INSERT ON `', p_database,
-        '`.board_post TO ''gameweb''@''localhost''')
-      WHEN 8 THEN CONCAT(
-        'GRANT SELECT, INSERT, DELETE ON `', p_database,
-        '`.message TO ''gameweb''@''localhost''')
-      WHEN 9 THEN CONCAT(
-        'GRANT SELECT, DELETE ON `', p_database,
-        '`.active_player TO ''gamed_comm''@''localhost''')
-      WHEN 10 THEN CONCAT(
-        'GRANT INSERT ON `', p_database,
-        '`.communication_log TO ''gamed_comm''@''localhost''')
-      WHEN 11 THEN CONCAT(
-        'GRANT INSERT ON `', p_database,
-        '`.simulation_log TO ''gamed_sim''@''localhost''')
-      WHEN 12 THEN CONCAT(
-        'GRANT DELETE ON `', p_database,
-        '`.active_player TO ''gamed_comm''@''localhost''')
-      WHEN 13 THEN CONCAT(
-        'GRANT UPDATE (expires_at) ON `', p_database,
-        '`.active_player TO ''gamed_comm''@''localhost''')
-    END;
-    PREPARE hg_grant FROM @hg_sql;
-    EXECUTE hg_grant;
-    DEALLOCATE PREPARE hg_grant;
+  WHILE h < 2 DO
+    SET h = h + 1;
+    IF h = 1 THEN
+      SET host_name = 'localhost';
+    ELSE
+      SET host_name = '%';
+    END IF;
+    SET n = 0;
+    WHILE n < 13 DO
+      SET n = n + 1;
+      SET @hg_sql = CASE n
+        WHEN 1 THEN CONCAT(
+          'GRANT INSERT, UPDATE ON `', p_database,
+          '`.active_player TO ''gameweb''@''', host_name, '''')
+        WHEN 2 THEN CONCAT(
+          'GRANT SELECT (id, user_id, expires_at, non_expiring, created_at) ON `',
+          p_database, '`.active_player TO ''gameweb''@''', host_name, '''')
+        WHEN 3 THEN CONCAT(
+          'GRANT SELECT ON `', p_database,
+          '`.agent_log TO ''gameweb''@''', host_name, '''')
+        WHEN 4 THEN CONCAT(
+          'GRANT SELECT ON `', p_database,
+          '`.communication_log TO ''gameweb''@''', host_name, '''')
+        WHEN 5 THEN CONCAT(
+          'GRANT SELECT ON `', p_database,
+          '`.simulation_log TO ''gameweb''@''', host_name, '''')
+        WHEN 6 THEN CONCAT(
+          'GRANT SELECT, INSERT ON `', p_database,
+          '`.board_thread TO ''gameweb''@''', host_name, '''')
+        WHEN 7 THEN CONCAT(
+          'GRANT SELECT, INSERT ON `', p_database,
+          '`.board_post TO ''gameweb''@''', host_name, '''')
+        WHEN 8 THEN CONCAT(
+          'GRANT SELECT, INSERT, DELETE ON `', p_database,
+          '`.message TO ''gameweb''@''', host_name, '''')
+        WHEN 9 THEN CONCAT(
+          'GRANT SELECT, DELETE ON `', p_database,
+          '`.active_player TO ''gamed_comm''@''', host_name, '''')
+        WHEN 10 THEN CONCAT(
+          'GRANT INSERT ON `', p_database,
+          '`.communication_log TO ''gamed_comm''@''', host_name, '''')
+        WHEN 11 THEN CONCAT(
+          'GRANT INSERT ON `', p_database,
+          '`.simulation_log TO ''gamed_sim''@''', host_name, '''')
+        WHEN 12 THEN CONCAT(
+          'GRANT DELETE ON `', p_database,
+          '`.active_player TO ''gamed_comm''@''', host_name, '''')
+        WHEN 13 THEN CONCAT(
+          'GRANT UPDATE (expires_at) ON `', p_database,
+          '`.active_player TO ''gamed_comm''@''', host_name, '''')
+      END;
+      PREPARE hg_grant FROM @hg_sql;
+      EXECUTE hg_grant;
+      DEALLOCATE PREPARE hg_grant;
+    END WHILE;
   END WHILE;
 
   SET @hg_sql = NULL;
@@ -107,3 +119,5 @@ DELIMITER ;
 
 GRANT EXECUTE ON PROCEDURE core.grant_game_accounts
   TO 'gamed_provision'@'localhost';
+GRANT EXECUTE ON PROCEDURE core.grant_game_accounts
+  TO 'gamed_provision'@'%';

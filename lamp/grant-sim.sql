@@ -12,3 +12,4 @@
 CREATE USER IF NOT EXISTS 'gamed_sim'@'localhost' IDENTIFIED BY 'replace-me';
 
 GRANT INSERT ON game_alpha.simulation_log TO 'gamed_sim'@'localhost';
+GRANT INSERT ON game_alpha.simulation_log TO 'gamed_sim'@'%';
