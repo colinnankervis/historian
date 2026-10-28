@@ -26,6 +26,14 @@ the listener address. The panel's path is `MASTER_CONF` in
 `/etc/gamed/sim.cnf`. Both are mode `0400`. `gamed_sim` inserts
 `simulation_log`.
 
+In each of those credential files, `host=localhost` selects the
+socket account. An IP in `host` selects the TCP account, the same
+user at `@%`. The client uses TCP for that IP even when
+`--protocol=socket` is set. `-h localhost` on the command line
+selects the socket account. MariaDB accepts that TCP connection
+when `bind-address` includes the address. The two rows and their
+privileges are in `lamp.md`.
+
 The control-channel secret is a static 32-byte value, stored as 64
 hex digits on a `key=` line. `openssl rand -hex 32` prints those
 digits. The operator writes them when the cluster is stood up. PHP

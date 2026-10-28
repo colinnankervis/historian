@@ -7,3 +7,4 @@
 -- The master skips every GRANT line.
 
 GRANT INSERT, UPDATE ON game_alpha.active_player TO 'gameweb'@'localhost';
+GRANT INSERT, UPDATE ON game_alpha.active_player TO 'gameweb'@'%';

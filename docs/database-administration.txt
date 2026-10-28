@@ -4,9 +4,17 @@ Database administration
 This is the lab road map from a running MariaDB to a panel that can
 sign in and ask the master to create a game. Installing and starting
 MariaDB itself is the distro documentation. On this host the server
-is MariaDB, the socket is /run/mysqld/mysqld.sock, and the client
-reaches it with --protocol=socket. Leave off -h. localhost in a
-credential file means that socket.
+is MariaDB and the socket is /run/mysqld/mysqld.sock. The operator
+reaches it with --protocol=socket and leaves off -h. localhost in
+a credential file means that socket. An IP in host means TCP. The
+client uses TCP for that IP even when --protocol=socket is also
+set. -h localhost on the command line selects the socket account.
+The TCP account is the same user at @'%'. MariaDB accepts it when
+bind-address includes that IP. lamp/account-hosts.sql copies the
+socket password onto that row and grants gamed_provision the
+schema privileges on both rows before core exists. A later
+password change is applied to both rows. The operator login stays
+the socket account and is not copied.
 
 The operator login is the passwordless Unix-socket account. The
 commands below use that login except the one bootstrap, which uses
@@ -61,25 +69,29 @@ master.conf
     and group www-data let PHP read the file. PHP cannot write it.
 
 gamed.cnf
-    Mode 0400. MariaDB option file for gamed_provision@localhost.
-    The master passes it as the client default file. The bootstrap
-    below uses the same file. The lab file has [client],
-    host=localhost, the socket, user=gamed_provision, and the
-    password. The account creates and drops databases and tables.
-    It has no GRANT OPTION. Its schema privileges are listed in
-    auth/provisioning.txt. lamp/grant-provision.sql adds the
-    catalog and host column updates, and the insert into
-    operator_audit that records a game config missing
-    ruleset_name or map_location.
+    Mode 0400. MariaDB option file for gamed_provision. The master
+    passes it as the client default file. The bootstrap below uses
+    the same file. The lab file has [client], host=localhost, the
+    socket, user=gamed_provision, and the password. host=localhost
+    uses the socket account. An IP in that line uses the TCP
+    account, the same user at @'%'. The account creates and drops
+    databases and tables. It has no GRANT OPTION. Its schema
+    privileges are listed in auth/provisioning.txt.
+    lamp/grant-provision.sql adds those schema privileges for both
+    hosts, the catalog and host column updates, and the insert into
+    operator_audit that records a game config missing ruleset_name
+    or map_location.
 
 gameweb.cnf
     Mode 0440, group www-data. PHP reads it. Apache's worker is
     in group www-data, which is why this file is group-readable
     and the daemon files are not.
 
-    [client] is the gameweb@localhost login: host, socket, user,
-    and password. lib/app.php connects through the socket to the
-    database core. That is the panel's only database login.
+    [client] is the gameweb login: host, socket, user, and
+    password. host=localhost uses the socket account. An IP in
+    that line uses the same user at @'%'. lib/app.php connects
+    through the socket to the database core when host is
+    localhost. That is the panel's only database login.
     gameweb does row changes. It inserts a pending catalog row
     and sets opcode. It does not create a database, and it does
     not write state, host, port, or heartbeat.
@@ -103,9 +115,10 @@ control.key
     from gameweb.cnf, so Apache does not need to read this file.
 
 comm.cnf
-    Mode 0400. MariaDB option file for gamed_comm@localhost.
-    The communication daemon reads it. The lab file has [client],
+    Mode 0400. MariaDB option file for gamed_comm. The
+    communication daemon reads it. The lab file has [client],
     host=localhost, the socket, user=gamed_comm, and the password.
+    An IP in host uses the same user at @'%'.
     The account selects active_player, updates expires_at, deletes
     that row on disconnect, and inserts communication_log. SELECT
     on core.membership is a one-time grant. The per-game grants
@@ -113,10 +126,11 @@ comm.cnf
     exist.
 
 sim.cnf
-    Mode 0400. MariaDB option file for gamed_sim@localhost.
-    The simulation daemon reads it when it has a log row to write.
-    The lab file has [client], host=localhost, the socket,
-    user=gamed_sim, and the password. The account inserts
+    Mode 0400. MariaDB option file for gamed_sim. The simulation
+    daemon reads it when it has a log row to write. The lab file
+    has [client], host=localhost, the socket, user=gamed_sim, and
+    the password. An IP in host uses the same user at @'%'. The
+    account inserts
     simulation_log and nothing else. core.grant_game_accounts
     applies that insert per game database.
 
@@ -124,28 +138,36 @@ sim.cnf
 Accounts, once
 --------------
 
-Create the four accounts before the first bootstrap, with the
-passwords that are already in the cnf files. Do not pass those
-passwords on the command line.
+Create the four accounts at @localhost before the first bootstrap,
+with the passwords that are already in the cnf files. Do not pass
+those passwords on the command line. Copy each socket account onto
+the TCP row. That row is the same user at @'%':
+
+    mysql --protocol=socket < lamp/account-hosts.sql
 
 gamed_provision needs the schema privileges in auth/provisioning.txt
 and no GRANT OPTION. gameweb needs no schema privileges. After core
-exists, the operator runs the lobby grants once:
+exists, the operator runs the lobby grants. Each statement names
+both hosts:
 
     mysql --protocol=socket < lamp/grant-gameweb.sql
     mysql --protocol=socket < lamp/grant-provision.sql
 
 Those grants are stored for the account. Dropping core does not
-remove them. A later wipe does not run these two again.
+remove them. Run these two again when a host row is added, so the
+new row receives them.
 
 gamed_comm and gamed_sim are created once to match comm.cnf and
 sim.cnf. lamp/grant-comm.sql and lamp/grant-sim.sql still say
 IDENTIFIED BY 'replace-me' and grant on the sample database
-game_alpha. Leave those two files alone when the cnf passwords
-are already real. The durable piece that the procedure does not
-apply is:
+game_alpha. Leave the CREATE USER lines alone when the cnf
+passwords are already real. account-hosts.sql copies the current
+hash. The game_alpha statements are the sample list. A missing
+game_alpha stops that file at the first of those statements. The
+durable piece that the procedure does not apply is above them:
 
     GRANT SELECT ON core.membership TO 'gamed_comm'@'localhost';
+    GRANT SELECT ON core.membership TO 'gamed_comm'@'%';
 
 Per-game privileges are not applied by hand. The master creates
 the game tables, skips every GRANT line in its own SQL, and calls
@@ -161,16 +183,25 @@ the two procedures. Game databases are separate. A game table that
 references core.users has to be dropped first, or the drop of core
 fails. Skip the drop when core is not there yet.
 
+    mysql --protocol=socket < lamp/account-hosts.sql
     mysql --protocol=socket -e "DROP DATABASE core;"
     mysql --defaults-extra-file=/etc/gamed/gamed.cnf --protocol=socket < lamp/bootstrap-core.sql
     mysql --protocol=socket < lamp/seed-core.sql
+    mysql --protocol=socket < lamp/grant-gameweb.sql
+    mysql --protocol=socket < lamp/grant-provision.sql
+    mysql --protocol=socket -e "GRANT SELECT ON core.membership TO 'gamed_comm'@'localhost'; GRANT SELECT ON core.membership TO 'gamed_comm'@'%';"
     mysql --protocol=socket < lamp/grant-game-accounts.sql
     mysql --protocol=socket < lamp/remove-game-row.sql
 
 bootstrap-core.sql creates the empty core tables. It does not
 insert a row, and it does not mark a game ready. The provisioning
-account runs it. CREATE TABLE fails if the tables are already
-there, which is why the drop comes first.
+account runs it. When gamed.cnf says host=localhost, that is the
+socket row. When host is an IP, that command is
+gamed_provision@'%' even with --protocol=socket, so the schema
+grants from account-hosts.sql have to be in place first. Add
+-h localhost to that one command to use the socket row instead.
+CREATE TABLE fails if the tables are already there, which is why
+the drop comes first.
 
 seed-core.sql runs once. It inserts gameadmin, application admin,
 with the testing password gameadmin, and one signup row in
@@ -262,22 +293,21 @@ host2, the database
     fresh-core scripts here through the local socket. The
     client passwords live on host1 and host3.
 
-    Accounts are the same four users at the address MariaDB
-    sees for that client. gameweb is at host1.
-    gamed_provision, gamed_comm, and gamed_sim are at host3.
-    There is no % account. Privileges stay the lists already
-    described. They are not granted on *.* or a wildcard
-    database.
+    Accounts are the same four users at @localhost and at @'%'.
+    @localhost is a socket client on the database host.
+    @'%' is a TCP client, which is the panel on host1 and the
+    daemons on host3. Privileges stay the lists already
+    described, on both rows. Database privileges are not granted
+    on a wildcard database. bind-address on host2 still decides
+    which clients can open port 3306.
 
-    The lamp scripts and core.grant_game_accounts name
-    @localhost. That matches a socket client on host2. It does
-    not match TCP from host1 or host3. A game the current
-    procedure grants is granted to those socket accounts. The
-    host part of each account, and of each per-game grant, has
-    to name the client host before a daemon on host3 or the
-    panel on host1 can use it. EXECUTE on the two procedures
-    has the same limit: the script grants it to
-    gamed_provision@localhost.
+    lamp/account-hosts.sql copies the socket password onto @'%'.
+    The one-time grants and core.grant_game_accounts name both
+    hosts. A game the procedure grants is granted to the socket
+    row and the TCP row. EXECUTE on the two procedures is granted
+    to gamed_provision at both hosts. Moving the panel or the
+    daemons changes the source address MariaDB sees. @'%' already
+    matches that address.
 
 host3, the game host
     master.conf, gamed.cnf, comm.cnf, sim.cnf, and control.key.
@@ -303,6 +333,8 @@ host3 to host2 on 3306 as the three daemon accounts. host1 to
 host3 on control_port, which the master accepts because
 php_peer is host1. Players to host3 on the published game port.
 
-The single-host files earlier in this note use host=localhost,
-the socket, and accounts at localhost. Use those on one
-machine. Use this section when the three roles are split.
+The single-host files earlier in this note use host=localhost
+and the socket. That login is the @localhost row. An IP in
+host uses the @'%' row, once MariaDB listens on that address.
+Use this section when the three roles are split. The account
+rows are the same in both layouts.

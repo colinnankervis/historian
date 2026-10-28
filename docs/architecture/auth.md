@@ -143,7 +143,16 @@ opcode, or heartbeat. `gamed_comm` reads `active_player` and
 deletes that row on disconnect. It may insert `communication_log`. `SELECT` on `core.membership` for `gamed_comm`
 stays the one-time grant in `lamp/grant-comm.sql`. `gamed_sim` may
 insert `simulation_log`. Its password is in `/etc/gamed/sim.cnf`.
-`lamp/grant-sim.sql` creates that account once.
+`lamp/grant-sim.sql` creates that socket account once. Each of
+`gameweb`, `gamed_provision`, `gamed_comm`, and `gamed_sim` also
+exists at `@%`. `@localhost` is the socket and `@%` is TCP.
+`lamp/account-hosts.sql` copies the password and grants
+`gamed_provision` its schema privileges on both rows.
+`core.grant_game_accounts` grants every privilege in the lists
+below to both hosts. `EXECUTE` on `core.grant_game_accounts` and
+`core.remove_game_row` is granted to `gamed_provision` at both
+hosts. `SELECT` on `core.membership` is granted to `gamed_comm`
+at both hosts.
 
 The privilege lists stay in `lamp/grant-gameweb-active.sql`,
 `lamp/grant-gameweb-logs.sql`, `lamp/grant-comm.sql`,

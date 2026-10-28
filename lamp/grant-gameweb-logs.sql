@@ -12,6 +12,11 @@
 
 GRANT SELECT (id, user_id, expires_at, non_expiring, created_at)
   ON game_alpha.active_player TO 'gameweb'@'localhost';
+GRANT SELECT (id, user_id, expires_at, non_expiring, created_at)
+  ON game_alpha.active_player TO 'gameweb'@'%';
 GRANT SELECT ON game_alpha.agent_log TO 'gameweb'@'localhost';
+GRANT SELECT ON game_alpha.agent_log TO 'gameweb'@'%';
 GRANT SELECT ON game_alpha.communication_log TO 'gameweb'@'localhost';
+GRANT SELECT ON game_alpha.communication_log TO 'gameweb'@'%';
 GRANT SELECT ON game_alpha.simulation_log TO 'gameweb'@'localhost';
+GRANT SELECT ON game_alpha.simulation_log TO 'gameweb'@'%';

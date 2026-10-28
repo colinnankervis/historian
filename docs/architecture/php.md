@@ -3,6 +3,9 @@ PHP
 
 PHP runs as the web front. It connects as `gameweb`. It does DML.
 It does not create databases, and it does not mark a game ready.
+`host=localhost` in its credential file is the socket row. An IP
+in `host` is the TCP row, `gameweb`@`%`. MariaDB has to be
+listening on that address.
 
 Signup
 ------

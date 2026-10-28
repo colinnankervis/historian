@@ -14,6 +14,12 @@
 
 CREATE USER IF NOT EXISTS 'gamed_comm'@'localhost' IDENTIFIED BY 'replace-me';
 
-GRANT SELECT, DELETE ON game_alpha.active_player TO 'gamed_comm'@'localhost';
+-- The membership grant is once. The game lines are the sample list.
+-- core.grant_game_accounts applies that list to @localhost and @'%'.
 GRANT SELECT ON core.membership TO 'gamed_comm'@'localhost';
+GRANT SELECT ON core.membership TO 'gamed_comm'@'%';
+
+GRANT SELECT, DELETE ON game_alpha.active_player TO 'gamed_comm'@'localhost';
+GRANT SELECT, DELETE ON game_alpha.active_player TO 'gamed_comm'@'%';
 GRANT INSERT ON game_alpha.communication_log TO 'gamed_comm'@'localhost';
+GRANT INSERT ON game_alpha.communication_log TO 'gamed_comm'@'%';

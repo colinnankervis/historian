@@ -127,5 +127,8 @@ CREATE TABLE IF NOT EXISTS agent_log (
 -- core.grant_game_accounts applies the same privileges. The master
 -- calls that procedure and skips every GRANT line.
 GRANT SELECT, INSERT ON game_alpha.board_thread TO 'gameweb'@'localhost';
+GRANT SELECT, INSERT ON game_alpha.board_thread TO 'gameweb'@'%';
 GRANT SELECT, INSERT ON game_alpha.board_post TO 'gameweb'@'localhost';
+GRANT SELECT, INSERT ON game_alpha.board_post TO 'gameweb'@'%';
 GRANT SELECT, INSERT, DELETE ON game_alpha.message TO 'gameweb'@'localhost';
+GRANT SELECT, INSERT, DELETE ON game_alpha.message TO 'gameweb'@'%';
