@@ -49,7 +49,8 @@ master.conf
     php_peer is the only IPv4 address allowed to send a control
     frame. credential_file is the master's MariaDB option file,
     /etc/gamed/gamed.cnf. game_root is the directory of each
-    game's <config name>.conf, /home/gamed on this host.
+    game directory. The conf is <config name>/<config name>.conf,
+    under /home/gamed on this host.
     control_port is the control listener. game_port_base and
     game_port_count are the game ports. 9000 and 100 are ports
     9000 through 9099.
@@ -80,7 +81,7 @@ gamed.cnf
     lamp/grant-provision.sql adds those schema privileges for both
     hosts, the catalog and host column updates, and the insert into
     operator_audit that records a game config missing ruleset_name
-    or map_location.
+    or root_store_location.
 
 gameweb.cnf
     Mode 0440, group www-data. PHP reads it. Apache's worker is
@@ -244,8 +245,9 @@ core.grant_game_accounts, binds a port in the game-port range, and
 sets the catalog row ready. The panel does not write that ready
 state.
 
-The game config is /home/gamed/<config name>.conf when game_root
-is /home/gamed. The master has to be able to read it. People edit
+The game config is /home/gamed/<config name>/<config name>.conf
+when game_root is /home/gamed. sim/ and comm/ sit beside that
+file. The master has to be able to read it. People edit
 that tree. The panel does not.
 
 
