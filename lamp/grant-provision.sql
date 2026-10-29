@@ -36,7 +36,7 @@ GRANT UPDATE (display_name, address, heartbeat)
 GRANT UPDATE (display_name, address, heartbeat)
   ON core.hosts TO 'gamed_provision'@'%';
 
--- A game config that omits ruleset_name or map_location is stopped
+-- A game config that omits ruleset_name or root_store_location is stopped
 -- by the master. The logging thread records that stop here.
 -- actor_user_id stays null, so this grant does not cover that column.
 GRANT INSERT (actor, target, action, outcome)

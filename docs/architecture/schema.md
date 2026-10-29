@@ -42,7 +42,7 @@ board, in this database, not a scope column.
 Operator audit. One row per completed action. Actor, target, action,
 outcome. No password, token, or hash. PHP inserts for DML it
 committed. The daemon inserts for DDL and signals, and one row when
-a game config omits `ruleset_name` or `map_location`: action
+a game config omits `ruleset_name` or `root_store_location`: action
 `config`, outcome `no_ruleset`, `no_map`, or `no_ruleset_map`.
 `gameweb` cannot update or delete these rows.
 
