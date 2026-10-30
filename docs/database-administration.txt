@@ -121,10 +121,10 @@ comm.cnf
     host=localhost, the socket, user=gamed_comm, and the password.
     An IP in host uses the same user at @'%'.
     The account selects active_player, updates expires_at, deletes
-    that row on disconnect, and inserts communication_log. SELECT
-    on core.membership is a one-time grant. The per-game grants
-    are applied by core.grant_game_accounts after the game tables
-    exist.
+    that row on disconnect, selects agent, and inserts
+    communication_log. SELECT on core.membership is a one-time
+    grant. The per-game grants are applied by
+    core.grant_game_accounts after the game tables exist.
 
 sim.cnf
     Mode 0400. MariaDB option file for gamed_sim. The simulation
@@ -141,97 +141,123 @@ Accounts, once
 
 Create the four accounts at @localhost before the first bootstrap,
 with the passwords that are already in the cnf files. Do not pass
-those passwords on the command line. Copy each socket account onto
-the TCP row. That row is the same user at @'%':
+those passwords on the command line. A clean does not drop these
+accounts and does not change their passwords.
 
-    mysql --protocol=socket < lamp/account-hosts.sql
-
-gamed_provision needs the schema privileges in auth/provisioning.txt
-and no GRANT OPTION. gameweb needs no schema privileges. After core
-exists, the operator runs the lobby grants. Each statement names
-both hosts:
-
-    mysql --protocol=socket < lamp/grant-gameweb.sql
-    mysql --protocol=socket < lamp/grant-provision.sql
-
-Those grants are stored for the account. Dropping core does not
-remove them. Run these two again when a host row is added, so the
-new row receives them.
-
-gamed_comm and gamed_sim are created once to match comm.cnf and
-sim.cnf. lamp/grant-comm.sql and lamp/grant-sim.sql still say
+lamp/grant-comm.sql and lamp/grant-sim.sql still say
 IDENTIFIED BY 'replace-me' and grant on the sample database
-game_alpha. Leave the CREATE USER lines alone when the cnf
-passwords are already real. account-hosts.sql copies the current
-hash. The game_alpha statements are the sample list. A missing
-game_alpha stops that file at the first of those statements. The
-durable piece that the procedure does not apply is above them:
-
-    GRANT SELECT ON core.membership TO 'gamed_comm'@'localhost';
-    GRANT SELECT ON core.membership TO 'gamed_comm'@'%';
-
-Per-game privileges are not applied by hand. The master creates
-the game tables, skips every GRANT line in its own SQL, and calls
-core.grant_game_accounts with that database name.
+game_alpha. Do not run them. They are the privilege lists.
+core.grant_game_accounts applies the game lines. The membership
+select for gamed_comm is in lamp/grant-provision.sql.
 
 
-Fresh core
-----------
+Clean
+-----
 
-From the historian directory, as the operator. This replaces core.
-It drops users, the catalog, the host rows, the lobby board, and
-the two procedures. Game databases are separate. A game table that
-references core.users has to be dropped first, or the drop of core
-fails. Skip the drop when core is not there yet.
+Stop the master first. A running master registers a host and can
+recreate a game this step just dropped.
+
+From the historian directory, as the operator:
+
+    mysql --protocol=socket < lamp/clean.sql
+
+This strips every privilege from gamed_provision, gameweb,
+gamed_comm, and gamed_sim, at @localhost and at @'%'. It then
+drops every database except mysql, information_schema,
+performance_schema, and sys. Game databases go before core,
+because a game table references core.users. A database name that
+is not a letter followed by letters, digits, and underscore stops
+the script and is left in place.
+
+/home/gamed is not touched. A later game with the same config name
+reuses that directory's conf, sim/, and comm/.
+
+Dropping a database does not remove grants. The rows stay in
+mysql.tables_priv, mysql.columns_priv, and mysql.procs_priv, and
+they attach again when a table or routine of that name is created.
+A column SELECT on core.users is enough to make the next foreign
+key fail. MariaDB accepts REFERENCES on a parent only as a
+table-level privilege. The column grant matches first, the global
+REFERENCES grant does not win, and bootstrap or the master stops
+with ERROR 1142, REFERENCES command denied for table core.users.
+That happened on catalog during bootstrap, and again on
+active_player when the master created a game.
+
+The statement that clears one account is:
+
+    REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'gamed_provision'@'%';
+
+It has no ON clause. REVOKE ALL PRIVILEGES, GRANT OPTION ON
+core.users is a syntax error. REVOKE ALL PRIVILEGES ON one table
+clears that table, including its column grants, and leaves every
+other table and every routine grant behind. clean.sql uses the
+account form so a new table does not need another revoke line.
+A missing account row is skipped.
+
+
+Populate
+--------
+
+Run this after a clean, from the historian directory.
+account-hosts.sql comes first. The clean removed the schema
+grants, and bootstrap connects as gamed_provision. When gamed.cnf
+says host=localhost, that is the socket row. When host is an IP,
+that command is gamed_provision@'%' even with --protocol=socket.
+-h localhost on that one command uses the socket row instead.
 
     mysql --protocol=socket < lamp/account-hosts.sql
-    mysql --protocol=socket -e "DROP DATABASE core;"
     mysql --defaults-extra-file=/etc/gamed/gamed.cnf --protocol=socket < lamp/bootstrap-core.sql
     mysql --protocol=socket < lamp/seed-core.sql
     mysql --protocol=socket < lamp/grant-gameweb.sql
     mysql --protocol=socket < lamp/grant-provision.sql
-    mysql --protocol=socket -e "GRANT SELECT ON core.membership TO 'gamed_comm'@'localhost'; GRANT SELECT ON core.membership TO 'gamed_comm'@'%';"
     mysql --protocol=socket < lamp/grant-game-accounts.sql
     mysql --protocol=socket < lamp/remove-game-row.sql
 
+Start the master after these finish. It calls
+core.user_is_application_admin on every control frame, including
+delete. If that function is not installed yet, the log says
+execute command denied for the routine and the role check failed.
+The opcode is cleared and the game is left as it was.
+
 bootstrap-core.sql creates the empty core tables. It does not
 insert a row, and it does not mark a game ready. The provisioning
-account runs it. When gamed.cnf says host=localhost, that is the
-socket row. When host is an IP, that command is
-gamed_provision@'%' even with --protocol=socket, so the schema
-grants from account-hosts.sql have to be in place first. Add
--h localhost to that one command to use the socket row instead.
-CREATE TABLE fails if the tables are already there, which is why
-the drop comes first.
+account runs it. CREATE TABLE fails if the tables are already
+there, which is why the clean comes first.
 
-seed-core.sql runs once. It inserts gameadmin, application admin,
-with the testing password gameadmin, and one signup row in
-operator_audit. It does not insert a catalog row. A second run
-stops on that username.
+seed-core.sql runs once per clean. It inserts gameadmin,
+application admin, with the testing password gameadmin, and one
+signup row in operator_audit. It does not insert a catalog row.
+A second run stops on that username.
+
+grant-gameweb.sql grants the panel account on both hosts.
+grant-provision.sql grants the master its catalog, host, and
+audit writes. It installs core.user_is_application_admin and
+grants EXECUTE on that function. It does not grant SELECT on
+core.users. It grants gamed_provision the membership column
+select, and gamed_comm SELECT on core.membership.
 
 grant-game-accounts.sql installs core.grant_game_accounts and
 grants EXECUTE to gamed_provision. remove-game-row.sql installs
 core.remove_game_row and grants EXECUTE to the same account. The
 master calls the first after it creates a game database, and the
 second after it has dropped one. Both procedures are created by
-the operator. Dropping core removes them, so both scripts belong
-in every wipe.
+the operator. The clean removes them, so both scripts belong in
+every populate.
+
+Per-game privileges are not applied by hand. The master creates
+the game tables, skips every GRANT line in its own SQL, and calls
+core.grant_game_accounts with that database name.
 
 Confirm the seed:
 
     mysql --protocol=socket -e "SELECT id, username, application_admin FROM core.users;"
 
-lamp/alter-catalog.sql is an old patch for a core that had no
-opcode column. The bootstrap already creates that column. Leave
-the patch alone.
-
 lamp/bootstrap-game.sql is the debug shape for the sample database
 game_alpha. It is not how a live game is created. The master
 creates each game database. Its CREATE TABLE is the copy compiled
-into that binary. When that copy is behind lamp/bootstrap-game.sql,
-lamp/alter-game-logs.sql is the catch-up for a database that
-already exists. Change game_alpha in that file to the catalog
-database_name.
+into that binary. There is no alter script. A schema change is a
+clean, a populate, and games created by the master that was built
+with that schema.
 
 
 After the panel can sign in
@@ -292,7 +318,7 @@ host2, the database
     not forwarded past the lab.
 
     This host does not need /etc/gamed. The operator runs the
-    fresh-core scripts here through the local socket. The
+    clean and the populate scripts here through the local socket. The
     client passwords live on host1 and host3.
 
     Accounts are the same four users at @localhost and at @'%'.

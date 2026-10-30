@@ -63,7 +63,10 @@ CREATE TABLE catalog (
   ),
   CONSTRAINT catalog_config_name_shape CHECK (config_name REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'),
   CONSTRAINT catalog_opcode_known CHECK (
-    opcode IS NULL OR opcode IN ('create', 'delete', 'start', 'stop', 'restart')
+    opcode IS NULL OR opcode IN (
+      'create', 'delete', 'start', 'stop', 'restart',
+      'create-agent', 'delete-agent'
+    )
   ),
   CONSTRAINT catalog_port_range CHECK (published_port IS NULL OR published_port BETWEEN 1 AND 65535),
   CONSTRAINT catalog_requester FOREIGN KEY (requester_id) REFERENCES users (id),

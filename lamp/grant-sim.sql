@@ -1,6 +1,7 @@
--- Simulation login. Run the account once, as the operator.
--- The password belongs in /etc/gamed/sim.cnf, mode 0400,
--- not on the command line. The simulation process reads that file.
+-- Simulation login. The password belongs in /etc/gamed/sim.cnf,
+-- mode 0400, not on the command line. Do not run this file.
+-- CREATE USER uses the sample password, and the game line names
+-- game_alpha. account-hosts.sql copies the real hash onto @'%'.
 -- gamed_provision has no GRANT OPTION.
 -- This line is the privilege list. Its sample name is game_alpha.
 -- core.grant_game_accounts applies it to the catalog database_name.

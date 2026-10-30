@@ -19,7 +19,7 @@
 -- databases, write the catalog, or mark a row ready. GRANT is
 -- idempotent. A missing named table fails the call.
 -- Each privilege is granted to @localhost and to @'%'.
--- SELECT on core.membership for gamed_comm stays in lamp/grant-comm.sql.
+-- SELECT on core.membership for gamed_comm stays in lamp/grant-provision.sql.
 
 DELIMITER //
 
@@ -62,7 +62,7 @@ BEGIN
       SET host_name = '%';
     END IF;
     SET n = 0;
-    WHILE n < 13 DO
+    WHILE n < 16 DO
       SET n = n + 1;
       SET @hg_sql = CASE n
         WHEN 1 THEN CONCAT(
@@ -104,6 +104,15 @@ BEGIN
         WHEN 13 THEN CONCAT(
           'GRANT UPDATE (expires_at) ON `', p_database,
           '`.active_player TO ''gamed_comm''@''', host_name, '''')
+        WHEN 14 THEN CONCAT(
+          'GRANT SELECT ON `', p_database,
+          '`.agent TO ''gamed_comm''@''', host_name, '''')
+        WHEN 15 THEN CONCAT(
+          'GRANT SELECT (id, agent_name, config_name, created_at) ON `',
+          p_database, '`.agent TO ''gameweb''@''', host_name, '''')
+        WHEN 16 THEN CONCAT(
+          'GRANT SELECT, INSERT, DELETE ON `', p_database,
+          '`.agent TO ''gamed_provision''@''', host_name, '''')
       END;
       PREPARE hg_grant FROM @hg_sql;
       EXECUTE hg_grant;

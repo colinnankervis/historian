@@ -139,11 +139,14 @@ Players pane, and the communication daemon do not grant.
 `user_id`, `expires_at`, `non_expiring`, and `created_at` on
 `active_player`. That select omits `key_hash`. `gameweb` may not
 delete `active_player`, and may not write catalog state, port,
-opcode, or heartbeat. `gamed_comm` reads `active_player` and
-deletes that row on disconnect. It may insert `communication_log`. `SELECT` on `core.membership` for `gamed_comm`
-stays the one-time grant in `lamp/grant-comm.sql`. `gamed_sim` may
+opcode, or heartbeat. It may select `id`, `agent_name`,
+`config_name`, and `created_at` on `agent`. That select omits
+`key_hash`. `gamed_comm` reads `active_player` and deletes that
+row on disconnect. It may `SELECT` `agent` and insert
+`communication_log`, including `agent_id`. `SELECT` on `core.membership` for `gamed_comm`
+is granted by `lamp/grant-provision.sql`. `gamed_sim` may
 insert `simulation_log`. Its password is in `/etc/gamed/sim.cnf`.
-`lamp/grant-sim.sql` creates that socket account once. Each of
+`lamp/grant-sim.sql` is the sample list and is not run. Each of
 `gameweb`, `gamed_provision`, `gamed_comm`, and `gamed_sim` also
 exists at `@%`. `@localhost` is the socket and `@%` is TCP.
 `lamp/account-hosts.sql` copies the password and grants
@@ -178,8 +181,9 @@ Join
 The client opens the communication daemon at that host and port and
 presents the raw key. The port selects the game. The client does not
 name a database and does not name a role. Those bytes are the `LGN1`
-login frame in the protocol repository. The view HELLO is the
-daemon's next message. A view HELLO is not the login frame.
+login frame in the protocol repository, type `PROTO_LOGIN_KEY` (1).
+The view HELLO is the daemon's next message. A view HELLO is not the
+login frame.
 
 The communication daemon hashes the presented key, finds the
 unexpired row, and compares in a length-safe way. It re-reads
@@ -190,8 +194,25 @@ logs the denial and closes the connection. There is no error body.
 A hint from PHP to the master is not authorization. The row is the
 authorization.
 
-Logout or expiry invalidates the active-player row. An agent session
-may be marked non-expiring. It uses the same path.
+Logout or expiry invalidates the active-player row.
+
+Agent login
+-----------
+
+An agent does not join through Apache. The master, on the game
+host, draws 32 random bytes, stores SHA-256 of those bytes as 64
+lowercase hex characters in that game's `agent.key_hash`, and
+writes `/home/gamed/<config_name>/agent/<agent_name>.key`. The
+file is mode 0400 and holds one line, `key=` and the 64 hex digits
+of the raw bytes. PHP never sees that line. The worker's C layer
+reads it, decodes the 32 bytes, and sends `LGN1` type
+`PROTO_LOGIN_AGENT` (2). The communication daemon hashes those
+bytes and matches `agent`, not `active_player`. It skips expiry.
+On success it claims a session, queues ENTER, and sends HELLO,
+snapshot, and actions the same way it does for a player. HELLO
+uses `PROTO_ACCOUNT_AGENT` and account id
+`PROTO_AGENT_ACTOR_BASE` plus `agent.id`. `expires_unix` is 0.
+Disconnect does not delete the agent row.
 
 This file is the handoff. It does not define the view protocol, and
 it does not define control opcodes. Those live in the protocol
