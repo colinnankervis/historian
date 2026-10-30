@@ -82,9 +82,11 @@ CREATE TABLE IF NOT EXISTS communication_log (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   event_kind VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   user_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  agent_id BIGINT UNSIGNED NULL DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY communication_log_user (user_id),
+  KEY communication_log_agent (agent_id),
   CONSTRAINT communication_log_kind CHECK (event_kind IN ('request', 'connection', 'disconnection', 'denial', 'disconnect_client', 'disconnect_idle', 'disconnect_expiry', 'disconnect_second_login', 'disconnect_error', 'disconnect_kick')),
   CONSTRAINT communication_log_user FOREIGN KEY (user_id) REFERENCES core.users (id)
 ) ENGINE=InnoDB;
@@ -106,9 +108,11 @@ CREATE TABLE IF NOT EXISTS agent (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   agent_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   config_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  key_hash VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY agent_name (agent_name),
+  UNIQUE KEY agent_key (key_hash),
   CONSTRAINT agent_name_shape CHECK (agent_name REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'),
   CONSTRAINT agent_config_name_shape CHECK (config_name REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$')
 ) ENGINE=InnoDB;
@@ -122,6 +126,13 @@ CREATE TABLE IF NOT EXISTS agent_log (
   KEY agent_log_agent (agent_id),
   CONSTRAINT agent_log_agent FOREIGN KEY (agent_id) REFERENCES agent (id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
+
+-- communication_log is created before agent, so this foreign key follows.
+-- Drop first so a second run of this file can add it again.
+ALTER TABLE communication_log DROP CONSTRAINT IF EXISTS communication_log_agent;
+ALTER TABLE communication_log
+  ADD CONSTRAINT communication_log_agent
+  FOREIGN KEY (agent_id) REFERENCES agent (id) ON DELETE SET NULL;
 
 -- Board and messages. This tail is the privilege list for these tables.
 -- core.grant_game_accounts applies the same privileges. The master

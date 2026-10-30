@@ -1,5 +1,6 @@
--- Read-only selects for the admin Logs page. The active-player select
--- omits key_hash. Insert and update on active_player are in
+-- Read-only selects for the admin Logs page and the Agents pane.
+-- The active-player select omits key_hash. The agent select omits
+-- key_hash. Insert and update on active_player are in
 -- lamp/grant-gameweb-active.sql. gameweb may not insert, update, or
 -- delete the log tables. The communication and simulation selects
 -- are the whole table. communication_log event_kind includes the
@@ -14,6 +15,10 @@ GRANT SELECT (id, user_id, expires_at, non_expiring, created_at)
   ON game_alpha.active_player TO 'gameweb'@'localhost';
 GRANT SELECT (id, user_id, expires_at, non_expiring, created_at)
   ON game_alpha.active_player TO 'gameweb'@'%';
+GRANT SELECT (id, agent_name, config_name, created_at)
+  ON game_alpha.agent TO 'gameweb'@'localhost';
+GRANT SELECT (id, agent_name, config_name, created_at)
+  ON game_alpha.agent TO 'gameweb'@'%';
 GRANT SELECT ON game_alpha.agent_log TO 'gameweb'@'localhost';
 GRANT SELECT ON game_alpha.agent_log TO 'gameweb'@'%';
 GRANT SELECT ON game_alpha.communication_log TO 'gameweb'@'localhost';

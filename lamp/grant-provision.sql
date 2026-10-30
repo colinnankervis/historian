@@ -25,6 +25,63 @@ GRANT UPDATE (state, host_id, published_port, game_heartbeat, opcode)
 
 -- The master registers its host from master.conf and refreshes
 -- the host heartbeat about once a minute.
+-- Role check for control opcodes. application_admin is the five
+-- lifecycle opcodes. membership master is create-agent and delete-agent.
+-- The admin check is a DEFINER function. A column SELECT on core.users
+-- makes MariaDB refuse REFERENCES when this account creates a game
+-- table whose foreign key points at users. Global REFERENCES does not
+-- win while that column grant exists. gamed_provision has EXECUTE on
+-- the function and no SELECT on core.users. Re-running this file
+-- revokes a column SELECT left by an older copy.
+DROP FUNCTION IF EXISTS core.user_is_application_admin;
+DROP PROCEDURE IF EXISTS core.tmp_revoke_user_select;
+
+DELIMITER //
+
+CREATE DEFINER='colin'@'localhost'
+FUNCTION core.user_is_application_admin(p_id BIGINT UNSIGNED)
+RETURNS TINYINT
+SQL SECURITY DEFINER
+READS SQL DATA
+COMMENT '1 when that user is an application admin'
+BEGIN
+  DECLARE v_flag TINYINT DEFAULT 0;
+
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_flag = 0;
+
+  IF p_id IS NULL OR p_id = 0 THEN
+    RETURN 0;
+  END IF;
+  SELECT application_admin INTO v_flag
+    FROM core.users
+    WHERE id = p_id;
+  IF v_flag = 1 THEN
+    RETURN 1;
+  END IF;
+  RETURN 0;
+END //
+
+CREATE PROCEDURE core.tmp_revoke_user_select()
+SQL SECURITY INVOKER
+BEGIN
+  DECLARE CONTINUE HANDLER FOR 1141, 1147 BEGIN END;
+
+  REVOKE SELECT (id, application_admin) ON core.users FROM 'gamed_provision'@'localhost';
+  REVOKE SELECT (id, application_admin) ON core.users FROM 'gamed_provision'@'%';
+END //
+
+DELIMITER ;
+
+CALL core.tmp_revoke_user_select();
+DROP PROCEDURE core.tmp_revoke_user_select;
+
+GRANT EXECUTE ON FUNCTION core.user_is_application_admin TO 'gamed_provision'@'localhost';
+GRANT EXECUTE ON FUNCTION core.user_is_application_admin TO 'gamed_provision'@'%';
+GRANT SELECT (user_id, catalog_id, member_role)
+  ON core.membership TO 'gamed_provision'@'localhost';
+GRANT SELECT (user_id, catalog_id, member_role)
+  ON core.membership TO 'gamed_provision'@'%';
+
 GRANT SELECT ON core.hosts TO 'gamed_provision'@'localhost';
 GRANT SELECT ON core.hosts TO 'gamed_provision'@'%';
 GRANT INSERT (host_id, display_name, address, heartbeat)
@@ -43,3 +100,8 @@ GRANT INSERT (actor, target, action, outcome)
   ON core.operator_audit TO 'gamed_provision'@'localhost';
 GRANT INSERT (actor, target, action, outcome)
   ON core.operator_audit TO 'gamed_provision'@'%';
+
+-- The communication daemon reads membership while choosing a game.
+-- This is not applied by core.grant_game_accounts.
+GRANT SELECT ON core.membership TO 'gamed_comm'@'localhost';
+GRANT SELECT ON core.membership TO 'gamed_comm'@'%';

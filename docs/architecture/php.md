@@ -53,9 +53,16 @@ message and close the socket. The wait is a poll of the catalog
 row, not a hold on that connection. Pending is not success.
 
 Start, stop, and restart wait up to thirty seconds. Create and
-delete wait up to sixty seconds. PHP reads the row until `opcode`
-is NULL or the clock runs out. Start and stop are a spawn or a
-signal. Create and delete do DDL.
+delete wait up to sixty seconds. Create-agent and delete-agent
+wait up to thirty seconds. Every control frame carries
+`actor_user_id`, the signed-in `core.users` id. PHP reads the
+catalog row until `opcode` is NULL or the clock runs out. Start
+and stop are a spawn or a signal. Create and delete do DDL.
+Create-agent and delete-agent do not change catalog state. After
+`opcode` is clear, the Agents pane reads the agent row. The row's
+presence is success for create. Its absence is success for delete.
+A cleared opcode on a still-ready game is not itself success. The
+page does not use the game-state notice.
 
 If the deadline arrives and `opcode` is still set, PHP reports
 failure and leaves the row alone. It does not clear `opcode` and
@@ -75,6 +82,15 @@ do that on any catalog game. A game master may do that on a game
 they master. The membership role is `member`. The pane does not
 grant game master. A master does not grant roles and does not
 start a game. The same master moderates that game's board.
+
+The Agents pane is the same audience: application admin, or a
+game master of that game. It lists agents on games that are
+ready, stopped, or failed. Create and delete set `opcode` to
+`create-agent` or `delete-agent`, send that control message, and
+poll. The select is `id`, `agent_name`, `config_name`, and
+`created_at`. It does not name `key_hash`. The page does not
+return the raw key. PHP does not write under `/home/gamed`. The
+master writes `<agent_name>.key` on the game host.
 
 Logs
 ----
