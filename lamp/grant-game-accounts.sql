@@ -62,7 +62,7 @@ BEGIN
       SET host_name = '%';
     END IF;
     SET n = 0;
-    WHILE n < 16 DO
+    WHILE n < 28 DO
       SET n = n + 1;
       SET @hg_sql = CASE n
         WHEN 1 THEN CONCAT(
@@ -113,6 +113,42 @@ BEGIN
         WHEN 16 THEN CONCAT(
           'GRANT SELECT, INSERT, DELETE ON `', p_database,
           '`.agent TO ''gamed_provision''@''', host_name, '''')
+        WHEN 17 THEN CONCAT(
+          'GRANT SELECT ON `', p_database,
+          '`.player_profile TO ''gamed_comm''@''', host_name, '''')
+        WHEN 18 THEN CONCAT(
+          'GRANT SELECT (agent_id, spawn_location, agent_name, created_at, updated_at) ON `',
+          p_database, '`.agent_profile TO ''gamed_comm''@''', host_name, '''')
+        WHEN 19 THEN CONCAT(
+          'GRANT SELECT ON `', p_database,
+          '`.family TO ''gamed_comm''@''', host_name, '''')
+        WHEN 20 THEN CONCAT(
+          'GRANT SELECT ON `', p_database,
+          '`.family_actor TO ''gamed_comm''@''', host_name, '''')
+        WHEN 21 THEN CONCAT(
+          'GRANT SELECT, INSERT, UPDATE (user_id, spawn_location, display_name, created_at, updated_at) ON `',
+          p_database, '`.player_profile TO ''gameweb''@''', host_name, '''')
+        WHEN 22 THEN CONCAT(
+          'GRANT SELECT (agent_id, spawn_location, agent_name, created_at, updated_at) ON `',
+          p_database, '`.agent_profile TO ''gameweb''@''', host_name, '''')
+        WHEN 23 THEN CONCAT(
+          'GRANT INSERT, UPDATE (agent_id, spawn_location, agent_name) ON `',
+          p_database, '`.agent_profile TO ''gameweb''@''', host_name, '''')
+        WHEN 24 THEN CONCAT(
+          'GRANT SELECT (id, family_name, spawn_location, created_at, updated_at) ON `',
+          p_database, '`.family TO ''gameweb''@''', host_name, '''')
+        WHEN 25 THEN CONCAT(
+          'GRANT UPDATE (spawn_location) ON `', p_database,
+          '`.family TO ''gameweb''@''', host_name, '''')
+        WHEN 26 THEN CONCAT(
+          'GRANT SELECT, INSERT, UPDATE, DELETE ON `', p_database,
+          '`.family_actor TO ''gameweb''@''', host_name, '''')
+        WHEN 27 THEN CONCAT(
+          'GRANT SELECT, INSERT, DELETE ON `', p_database,
+          '`.family TO ''gamed_provision''@''', host_name, '''')
+        WHEN 28 THEN CONCAT(
+          'GRANT SELECT, INSERT, DELETE ON `', p_database,
+          '`.agent_profile TO ''gamed_provision''@''', host_name, '''')
       END;
       PREPARE hg_grant FROM @hg_sql;
       EXECUTE hg_grant;

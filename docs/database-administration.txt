@@ -121,8 +121,9 @@ comm.cnf
     host=localhost, the socket, user=gamed_comm, and the password.
     An IP in host uses the same user at @'%'.
     The account selects active_player, updates expires_at, deletes
-    that row on disconnect, selects agent, and inserts
-    communication_log. SELECT on core.membership is a one-time
+    that row on disconnect, selects agent, player_profile, family,
+    and family_actor, selects the display columns of agent_profile,
+    and inserts communication_log. SELECT on core.membership is a one-time
     grant. The per-game grants are applied by
     core.grant_game_accounts after the game tables exist.
 
@@ -257,7 +258,8 @@ game_alpha. It is not how a live game is created. The master
 creates each game database. Its CREATE TABLE is the copy compiled
 into that binary. There is no alter script. A schema change is a
 clean, a populate, and games created by the master that was built
-with that schema.
+with that schema. player_profile, agent_profile, family, and
+family_actor arrive that way. player_state is not in this schema.
 
 
 After the panel can sign in
