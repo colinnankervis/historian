@@ -93,10 +93,13 @@ lowercase hex characters, with no salt. The column is
 with `UNIQUE KEY agent_key (key_hash)`. There is no `expires_at`
 and no `non_expiring` column. The raw key is not stored. The
 master writes it on the game host as
-`/home/gamed/<config_name>/agent/<agent_name>.key`, mode 0400,
-one line `key=` and those 64 hex digits of the raw bytes. The
-directory is mode 0700. PHP does not write that path and does not
-receive the key. A later options file may be `<agent_name>.conf`.
+`/home/gamed/<config_name>/agent/<agent_name>.key`, mode 0400.
+The file is three lines: `key=` and those 64 hex digits of the
+raw bytes, `host=` the topology bind address, and `port=` the
+game's published port. The game keeps that port across stop,
+failure, and a later start. The master writes the file while
+that port is set. The directory is mode 0700.
+PHP does not write that path and does not receive the key. A later options file may be `<agent_name>.conf`.
 This cut does not create one. Create-agent and delete-agent are
 catalog opcodes. They do not change catalog state. Application
 admin or a game master of that game may send them. The agent is
@@ -115,7 +118,7 @@ and an optional `spawn_location` (the home base). `key_hash` is the
 same 64 lowercase hex form as `agent.key_hash`. The raw key is not
 stored. The master writes
 `/home/gamed/<config_name>/agent/<family_name>.key`, mode 0400,
-the same one-line `key=` file. PHP does not write that path and
+the same three-line file. PHP does not write that path and
 does not receive the key. PHP may update `spawn_location` and may
 not update `family_name` or `key_hash`. The HELLO name is
 `family_name`. Create-family and delete-family are catalog opcodes.
