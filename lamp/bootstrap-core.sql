@@ -65,7 +65,8 @@ CREATE TABLE catalog (
   CONSTRAINT catalog_opcode_known CHECK (
     opcode IS NULL OR opcode IN (
       'create', 'delete', 'start', 'stop', 'restart',
-      'create-agent', 'delete-agent'
+      'create-agent', 'delete-agent',
+      'create-family', 'delete-family'
     )
   ),
   CONSTRAINT catalog_port_range CHECK (published_port IS NULL OR published_port BETWEEN 1 AND 65535),

@@ -141,9 +141,14 @@ Players pane, and the communication daemon do not grant.
 delete `active_player`, and may not write catalog state, port,
 opcode, or heartbeat. It may select `id`, `agent_name`,
 `config_name`, and `created_at` on `agent`. That select omits
-`key_hash`. `gamed_comm` reads `active_player` and deletes that
-row on disconnect. It may `SELECT` `agent` and insert
-`communication_log`, including `agent_id`. `SELECT` on `core.membership` for `gamed_comm`
+`key_hash`. `gameweb` may read and write `player_profile` and
+`family_actor`, read `agent_profile`, and update a family's
+`spawn_location`. It cannot select `family.key_hash` or
+`agent.key_hash`. `gamed_comm` reads `active_player` and deletes that
+row on disconnect. It may `SELECT` `agent`, `player_profile`,
+`family`, and `family_actor`, and the display columns of
+`agent_profile`. It inserts
+`communication_log`, including `agent_id` and `family_id`. `SELECT` on `core.membership` for `gamed_comm`
 is granted by `lamp/grant-provision.sql`. `gamed_sim` may
 insert `simulation_log`. Its password is in `/etc/gamed/sim.cnf`.
 `lamp/grant-sim.sql` is the sample list and is not run. Each of
@@ -212,7 +217,31 @@ On success it claims a session, queues ENTER, and sends HELLO,
 snapshot, and actions the same way it does for a player. HELLO
 uses `PROTO_ACCOUNT_AGENT` and account id
 `PROTO_AGENT_ACTOR_BASE` plus `agent.id`. `expires_unix` is 0.
-Disconnect does not delete the agent row.
+Disconnect does not delete the agent row. After the hash matches,
+the logging thread reads `agent_profile`. A missing profile uses
+`agent.agent_name` and an empty spawn. The HELLO name is that
+display name. `expires_unix` stays 0.
+
+Family login
+------------
+
+A family does not join through Apache. Create-family uses the same
+key file path as an agent, named for `family_name`. The worker's C
+layer sends `LGN1` type `PROTO_LOGIN_AGENT_FAMILY` (3). The logging
+thread matches `family.key_hash`. It skips expiry and membership.
+It loads `family` and at most 16 `family_actor` rows into that
+connection. More than 16 denies the login. The roster is not a
+control-region field and is not spawned. HELLO uses
+`PROTO_ACCOUNT_FAMILY`, account id `PROTO_FAMILY_ACTOR_BASE` plus
+`family.id`, `expires_unix` 0, and `family_name` as the display
+name. One ENTER follows. Disconnect does not delete the family row.
+The log row sets `family_id` and leaves `user_id` and `agent_id`
+null.
+
+A player login, after the existing key and membership checks, reads
+`player_profile`. No row yields an empty HELLO name and an empty
+spawn. The client then keeps the username it typed. MySQL is not
+read again for that session.
 
 This file is the handoff. It does not define the view protocol, and
 it does not define control opcodes. Those live in the protocol

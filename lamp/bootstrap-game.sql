@@ -12,7 +12,9 @@
 -- The board and message tables match core. Identity stays in core.users.
 -- key_hash is SHA-256 of the 32 raw key bytes, 64 lowercase hex
 -- characters, no salt. The raw key is not stored.
--- player_state has location. schema.md leaves other stats unnamed.
+-- player_profile is login-time display name and spawn. It is not
+-- live population. agent_profile has no key_hash. family.key_hash
+-- is the family authenticator.
 
 CREATE DATABASE IF NOT EXISTS game_alpha
   CHARACTER SET utf8mb4
@@ -34,12 +36,18 @@ CREATE TABLE IF NOT EXISTS active_player (
   CONSTRAINT active_player_user FOREIGN KEY (user_id) REFERENCES core.users (id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS player_state (
+CREATE TABLE IF NOT EXISTS player_profile (
   user_id BIGINT UNSIGNED NOT NULL,
-  location VARCHAR(255) NULL DEFAULT NULL,
+  spawn_location VARCHAR(64) NULL DEFAULT NULL,
+  display_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (user_id),
-  CONSTRAINT player_state_user FOREIGN KEY (user_id) REFERENCES core.users (id)
+  CONSTRAINT player_profile_name_shape CHECK (
+    display_name IS NULL
+    OR display_name REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'
+  ),
+  CONSTRAINT player_profile_user FOREIGN KEY (user_id) REFERENCES core.users (id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS board_thread (
@@ -83,10 +91,12 @@ CREATE TABLE IF NOT EXISTS communication_log (
   event_kind VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   user_id BIGINT UNSIGNED NULL DEFAULT NULL,
   agent_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  family_id BIGINT UNSIGNED NULL DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY communication_log_user (user_id),
   KEY communication_log_agent (agent_id),
+  KEY communication_log_family (family_id),
   CONSTRAINT communication_log_kind CHECK (event_kind IN ('request', 'connection', 'disconnection', 'denial', 'disconnect_client', 'disconnect_idle', 'disconnect_expiry', 'disconnect_second_login', 'disconnect_error', 'disconnect_kick')),
   CONSTRAINT communication_log_user FOREIGN KEY (user_id) REFERENCES core.users (id)
 ) ENGINE=InnoDB;
@@ -127,12 +137,70 @@ CREATE TABLE IF NOT EXISTS agent_log (
   CONSTRAINT agent_log_agent FOREIGN KEY (agent_id) REFERENCES agent (id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- communication_log is created before agent, so this foreign key follows.
--- Drop first so a second run of this file can add it again.
+CREATE TABLE IF NOT EXISTS agent_profile (
+  agent_id BIGINT UNSIGNED NOT NULL,
+  spawn_location VARCHAR(64) NULL DEFAULT NULL,
+  agent_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (agent_id),
+  CONSTRAINT agent_profile_name_shape CHECK (
+    agent_name REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'
+  ),
+  CONSTRAINT agent_profile_agent FOREIGN KEY (agent_id) REFERENCES agent (id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS family (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  family_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  key_hash VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  spawn_location VARCHAR(64) NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY family_name (family_name),
+  UNIQUE KEY family_key (key_hash),
+  CONSTRAINT family_name_shape CHECK (
+    family_name REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'
+  )
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS family_actor (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  family_id BIGINT UNSIGNED NOT NULL,
+  actor_base BIGINT UNSIGNED NOT NULL,
+  actor_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  caste VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  singleton TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY family_actor_caste (family_id, caste),
+  UNIQUE KEY family_actor_name (family_id, actor_name),
+  CONSTRAINT family_actor_base CHECK (actor_base >= 1),
+  CONSTRAINT family_actor_singleton CHECK (singleton IN (0, 1)),
+  CONSTRAINT family_actor_name_shape CHECK (
+    actor_name REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'
+  ),
+  CONSTRAINT family_actor_caste_shape CHECK (
+    caste REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'
+  ),
+  CONSTRAINT family_actor_family FOREIGN KEY (family_id) REFERENCES family (id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- communication_log is created before agent and family, so these
+-- foreign keys follow. Drop first so a second run of this file can
+-- add them again.
 ALTER TABLE communication_log DROP CONSTRAINT IF EXISTS communication_log_agent;
 ALTER TABLE communication_log
   ADD CONSTRAINT communication_log_agent
   FOREIGN KEY (agent_id) REFERENCES agent (id) ON DELETE SET NULL;
+ALTER TABLE communication_log DROP CONSTRAINT IF EXISTS communication_log_family;
+ALTER TABLE communication_log
+  ADD CONSTRAINT communication_log_family
+  FOREIGN KEY (family_id) REFERENCES family (id) ON DELETE SET NULL;
 
 -- Board and messages. This tail is the privilege list for these tables.
 -- core.grant_game_accounts applies the same privileges. The master

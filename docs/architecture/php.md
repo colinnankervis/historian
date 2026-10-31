@@ -53,8 +53,8 @@ message and close the socket. The wait is a poll of the catalog
 row, not a hold on that connection. Pending is not success.
 
 Start, stop, and restart wait up to thirty seconds. Create and
-delete wait up to sixty seconds. Create-agent and delete-agent
-wait up to thirty seconds. Every control frame carries
+delete wait up to sixty seconds. Create-agent, delete-agent,
+create-family, and delete-family wait up to thirty seconds. Every control frame carries
 `actor_user_id`, the signed-in `core.users` id. PHP reads the
 catalog row until `opcode` is NULL or the clock runs out. Start
 and stop are a spawn or a signal. Create and delete do DDL.
@@ -91,6 +91,21 @@ poll. The select is `id`, `agent_name`, `config_name`, and
 `created_at`. It does not name `key_hash`. The page does not
 return the raw key. PHP does not write under `/home/gamed`. The
 master writes `<agent_name>.key` on the game host.
+
+The same pane creates and deletes a family. The opcodes are
+`create-family` and `delete-family`. The family name goes in
+`config_name`. Success shows `id`, `family_name`, and `created_at`.
+It does not show `key_hash` or a key path. A game master edits
+`agent_profile` (`agent_name`, `spawn_location`) and a family's
+`spawn_location`, and adds, saves, or removes `family_actor` rows.
+Application administrators still create users and send the
+key-generation opcodes. Profile rows are PHP, not opcodes.
+`family_actor.actor_base` is at least 1. One caste per family,
+and at most 16. A duplicate caste or actor name is refused.
+
+The Players pane, for each member of a game the viewer masters,
+edits `player_profile.display_name` and `spawn_location`. An empty
+field stores NULL. The username is shown and is not an input.
 
 Logs
 ----

@@ -56,19 +56,27 @@ is a player-row flag. A player login with that flag set is denied.
 The raw key is not stored. `expires_at` is a 24-hour safety net.
 Agents do not use this table.
 
-Persistent player state. Location and other stats the simulation
-writes.
+Player profile. One row per `user_id` when a game master has set
+a display name or a spawn. `spawn_location` is `VARCHAR(64)` and
+may be null. `display_name` is `VARCHAR(32)` `ascii_bin` and may
+be null. A missing row is a successful login with an empty HELLO
+name and an empty spawn. The simulation does not write this table.
+MySQL is read at login and is not in the game loop.
 
 In-game board and private messages.
 
-Communication log. Event kind, an optional user id, and an optional
-agent id. The kinds are `request`, `connection`, `disconnection`,
-`denial`, `disconnect_client`, `disconnect_idle`, `disconnect_expiry`,
-`disconnect_second_login`, `disconnect_error`, and `disconnect_kick`.
-A denial before a match has no user id and no agent id. An agent
-event stores `agent.id` and leaves `user_id` null. The column is
-not a `core.users` id. Deleting the agent sets `agent_id` null. A
-denial row has no key and no hash.
+Communication log. Event kind, an optional user id, an optional
+agent id, and an optional family id. The kinds are `request`,
+`connection`, `disconnection`, `denial`, `disconnect_client`,
+`disconnect_idle`, `disconnect_expiry`, `disconnect_second_login`,
+`disconnect_error`, and `disconnect_kick`. A denial before a match
+has no user id, no agent id, and no family id. An agent event
+stores `agent.id` and leaves `user_id` and `family_id` null. A
+family event stores `family.id` and leaves `user_id` and `agent_id`
+null. Neither id is a `core.users` id. Deleting the agent sets
+`agent_id` null. Deleting the family sets `family_id` null. The
+foreign keys are added after `agent` and `family` exist. A denial
+row has no key and no hash.
 
 Simulation log. The simulation account inserts it. `event_kind`
 is `scheduled`, `external`, or `action`. The row also records
@@ -94,6 +102,34 @@ catalog opcodes. They do not change catalog state. Application
 admin or a game master of that game may send them. The agent is
 not registered in `core`.
 
+Agent profile. One row per `agent_id`, cascading when the agent
+row is deleted. `agent_name` is the editable display name, copied
+from `agent.agent_name` when the master inserts the row.
+`spawn_location` starts null. This table has no `key_hash`. Login
+still matches `agent.key_hash`. Changing the display name does not
+rename the key file. The master inserts the row. PHP may update
+the display name and the spawn.
+
+Family. One row per family in that game: `family_name`, `key_hash`,
+and an optional `spawn_location` (the home base). `key_hash` is the
+same 64 lowercase hex form as `agent.key_hash`. The raw key is not
+stored. The master writes
+`/home/gamed/<config_name>/agent/<family_name>.key`, mode 0400,
+the same one-line `key=` file. PHP does not write that path and
+does not receive the key. PHP may update `spawn_location` and may
+not update `family_name` or `key_hash`. The HELLO name is
+`family_name`. Create-family and delete-family are catalog opcodes.
+They do not change catalog state. The same role rule as create-agent
+applies. A name may not collide with `agent.agent_name` or an
+existing key file.
+
+Family actor. One row per caste in a family, not per live unit.
+`actor_base` is a template id, at least 1. `actor_name` and `caste`
+are the same identifier shape. `singleton` is 0 or 1. Unique on
+`(family_id, caste)` and `(family_id, actor_name)`. Deleting the
+family cascades these rows. This cut loads at most 16 rows at
+login into the communication process. It does not spawn them.
+
 Privileges
 ----------
 
@@ -106,9 +142,10 @@ The master daemon account does DDL and those status writes. It
 calls `core.grant_game_accounts` after the tables exist, and
 `core.remove_game_row` after it has dropped the database. It
 clears `opcode` when the row is finished. A successful delete
-removes the row instead. Create-agent and delete-agent clear
+removes the row instead. Create-agent, delete-agent, create-family, and delete-family clear
 `opcode` and leave `state` as it was. The provisioning account
-may `SELECT`, `INSERT`, and `DELETE` that game's `agent` table.
+may `SELECT`, `INSERT`, and `DELETE` that game's `agent` table,
+`family` table, and `agent_profile` table.
 It calls `core.user_is_application_admin` for the admin check.
 That function is `SQL SECURITY DEFINER`. The account has `EXECUTE`
 on it and no `SELECT` on `core.users`. A column `SELECT` on
@@ -118,7 +155,18 @@ creates a game table whose foreign key points at `users`. It may
 `core.membership`, so it can check a game master.
 `gameweb` may `SELECT` `id`, `agent_name`, `config_name`, and
 `created_at` on `agent`. That select omits `key_hash`.
-`gamed_comm` may `SELECT` `agent`. The
+`gameweb` may `SELECT`, `INSERT`, and `UPDATE` `player_profile`
+(`user_id`, `spawn_location`, `display_name`, `created_at`,
+`updated_at`). It may `SELECT` `agent_profile` and `INSERT` or
+`UPDATE` `agent_id`, `spawn_location`, and `agent_name`. It may
+`SELECT` `id`, `family_name`, `spawn_location`, `created_at`, and
+`updated_at` on `family`, and `UPDATE` only `spawn_location`.
+That select omits `key_hash`. It may `SELECT`, `INSERT`,
+`UPDATE`, and `DELETE` `family_actor`. `gamed_comm` may `SELECT`
+`agent`, `player_profile`, `family` (including `key_hash`), and
+`family_actor`, and may `SELECT` `agent_id`, `spawn_location`,
+`agent_name`, `created_at`, and `updated_at` on `agent_profile`.
+`gamed_sim` gains no new table. The
 communication, simulation, and agent accounts write their own logs
 and read what their job requires. They do not advance the catalog.
 `gameweb`, `gamed_provision`, `gamed_comm`, and `gamed_sim` each
