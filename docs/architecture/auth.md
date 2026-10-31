@@ -208,9 +208,12 @@ An agent does not join through Apache. The master, on the game
 host, draws 32 random bytes, stores SHA-256 of those bytes as 64
 lowercase hex characters in that game's `agent.key_hash`, and
 writes `/home/gamed/<config_name>/agent/<agent_name>.key`. The
-file is mode 0400 and holds one line, `key=` and the 64 hex digits
-of the raw bytes. PHP never sees that line. The worker's C layer
-reads it, decodes the 32 bytes, and sends `LGN1` type
+file is mode 0400 and holds three lines: `key=` and the 64 hex
+digits of the raw bytes, `host=` the topology bind address, and
+`port=` the game's published port. The game keeps that port
+across stop and start. PHP never sees
+the key line. The worker's C layer reads the file, connects to
+that host and port, decodes the 32 bytes, and sends `LGN1` type
 `PROTO_LOGIN_AGENT` (2). The communication daemon hashes those
 bytes and matches `agent`, not `active_player`. It skips expiry.
 On success it claims a session, queues ENTER, and sends HELLO,
@@ -226,8 +229,9 @@ Family login
 ------------
 
 A family does not join through Apache. Create-family uses the same
-key file path as an agent, named for `family_name`. The worker's C
-layer sends `LGN1` type `PROTO_LOGIN_AGENT_FAMILY` (3). The logging
+key file path as an agent, named for `family_name`, with the same
+three lines. The worker's C layer sends `LGN1` type
+`PROTO_LOGIN_AGENT_FAMILY` (3). The logging
 thread matches `family.key_hash`. It skips expiry and membership.
 It loads `family` and at most 16 `family_actor` rows into that
 connection. More than 16 denies the login. The roster is not a

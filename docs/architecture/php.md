@@ -90,7 +90,11 @@ ready, stopped, or failed. Create and delete set `opcode` to
 poll. The select is `id`, `agent_name`, `config_name`, and
 `created_at`. It does not name `key_hash`. The page does not
 return the raw key. PHP does not write under `/home/gamed`. The
-master writes `<agent_name>.key` on the game host.
+master writes `<agent_name>.key` on the game host. It writes
+that file while the game has a published port. Stop leaves a
+port that was already stored. A game whose port is still empty
+clears the opcode, and the page reports that the agent or
+family was not recorded.
 
 The same pane creates and deletes a family. The opcodes are
 `create-family` and `delete-family`. The family name goes in
