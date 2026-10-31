@@ -55,8 +55,7 @@ master.conf
     game_port_count are the game ports. 9000 and 100 are ports
     9000 through 9099.
 
-    A key the master does not know is ignored. mariadb_host and
-    run_dir are in the lab file and are not read. A missing
+    A key the master does not know is ignored. A missing
     required value, or an address that is not IPv4, stops the
     master before it listens.
 
@@ -90,9 +89,11 @@ gameweb.cnf
 
     [client] is the gameweb login: host, socket, user, and
     password. host=localhost uses the socket account. An IP in
-    that line uses the same user at @'%'. lib/app.php connects
-    through the socket to the database core when host is
-    localhost. That is the panel's only database login.
+    that line uses the same user at @'%'. lib/app.php reads
+    host. It connects through the socket to the database core
+    when host is localhost. An IP connects by TCP to that
+    address, on the port line, or on 3306 when the line is
+    absent. That is the panel's only database login.
     gameweb does row changes. It inserts a pending catalog row
     and sets opcode. It does not create a database, and it does
     not write state, host, port, or heartbeat.
@@ -309,10 +310,11 @@ host1, the panel
     the server is another machine. [control] stays the same 64
     hex digits as host3's control.key.
 
-    The current pages require a socket line in that file and
-    then connect to localhost through it. They do not use
-    host=. Apache and MariaDB stay on one machine until the
-    panel connects to host2.
+    lib/app.php reads host from that file. localhost uses the
+    socket and requires the socket line. An IP uses TCP to that
+    address on the port line, or 3306 when the line is absent,
+    and the socket line is ignored. Set host to host2's lab
+    address when the panel and MariaDB are on different machines.
 
 host2, the database
     mysqld listens on host2's lab address. skip-networking
@@ -344,9 +346,8 @@ host3, the game host
     master.conf is readable by the account that runs the master.
     bind_address is host3. php_peer is host1.
     credential_file is /etc/gamed/gamed.cnf. game_root,
-    control_port, and the game-port range stay. mariadb_host in
-    this file is still ignored. The database address is the
-    host line in the three cnf files.
+    control_port, and the game-port range stay. The database
+    address is the host line in the three cnf files.
 
     Each cnf is mode 0400, with host set to host2's lab address
     and no socket line. The users are gamed_provision,
