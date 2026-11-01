@@ -4,8 +4,9 @@
 -- lamp/grant-gameweb-active.sql. gameweb may not insert, update, or
 -- delete the log tables. The communication and simulation selects
 -- are the whole table. communication_log event_kind includes the
--- disconnect reasons. simulation_log includes actor_user_id, action,
--- target, and outcome.
+-- disconnect reasons. simulation_log includes sim_tick, world_version,
+-- actor_user_id, action, target, and outcome. simulation_trace is
+-- not on this page.
 -- game_alpha is the sample name. This file is the privilege list.
 -- core.grant_game_accounts applies it to the catalog database_name.
 -- gamed_provision has EXECUTE on that procedure and no GRANT OPTION.
