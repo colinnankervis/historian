@@ -24,7 +24,7 @@ the listener address. The panel's path is `MASTER_CONF` in
 `0400`. PHP cannot read it. The communication daemon reads
 `/etc/gamed/comm.cnf`. The simulation daemon reads
 `/etc/gamed/sim.cnf`. Both are mode `0400`. `gamed_sim` inserts
-`simulation_log`.
+`simulation_log` and `simulation_trace`.
 
 In each of those credential files, `host=localhost` selects the
 socket account. An IP in `host` selects the TCP account, the same

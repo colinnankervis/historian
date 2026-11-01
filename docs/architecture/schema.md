@@ -78,10 +78,27 @@ null. Neither id is a `core.users` id. Deleting the agent sets
 foreign keys are added after `agent` and `family` exist. A denial
 row has no key and no hash.
 
-Simulation log. The simulation account inserts it. `event_kind`
-is `scheduled`, `external`, or `action`. The row also records
-`actor_user_id` when a user did it, `action`, an optional
-`target`, and `outcome`. `scheduled` and `external` stay legal.
+Simulation log. The simulation account inserts it. The high-level
+table stays on. Columns are `sim_tick`, `world_version`,
+`event_kind`, optional `actor_user_id`, `action`, optional
+`target`, `outcome`, and `created_at`. `event_kind` is
+`world_start`, `world_stop`, `session_start`, `session_stop`,
+`season`, `battle`, `first_contact`, `entity_created`,
+`entity_destroyed`, `entity_released`, `trace_mode`,
+`trace_target`, or `log_drop`.
+
+Simulation trace. The same account inserts it while the game
+config key `simulation_trace` is on. Columns are `sim_tick`,
+`world_version`, `event_kind`, optional `actor_id`, `target_id`,
+`action_id`, and `entity_id`, optional `old_value`, `new_value`,
+and `detail`, `log_rank` from 1 to 9, and `created_at`.
+`event_kind` adds `command_rejected`, `command_accepted`,
+`position_settled`, `inventory_change`, `vitals_change`, and
+`affordance_rebuilt`, and leaves out `log_drop`. `gameweb` does
+not select this table. `lamp/dump-simulation-trace.sql` writes a
+delimited file. A DBA may truncate the table. Two runs with the
+same seed and the same command log match when ordered by
+`sim_tick`, then `id`, aside from `created_at`.
 
 Agent log. Tasks from the AI agent daemon.
 

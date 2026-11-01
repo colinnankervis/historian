@@ -150,7 +150,7 @@ row on disconnect. It may `SELECT` `agent`, `player_profile`,
 `agent_profile`. It inserts
 `communication_log`, including `agent_id` and `family_id`. `SELECT` on `core.membership` for `gamed_comm`
 is granted by `lamp/grant-provision.sql`. `gamed_sim` may
-insert `simulation_log`. Its password is in `/etc/gamed/sim.cnf`.
+insert `simulation_log` and `simulation_trace`. Its password is in `/etc/gamed/sim.cnf`.
 `lamp/grant-sim.sql` is the sample list and is not run. Each of
 `gameweb`, `gamed_provision`, `gamed_comm`, and `gamed_sim` also
 exists at `@%`. `@localhost` is the socket and `@%` is TCP.

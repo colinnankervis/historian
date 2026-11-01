@@ -103,6 +103,8 @@ CREATE TABLE IF NOT EXISTS communication_log (
 
 CREATE TABLE IF NOT EXISTS simulation_log (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  sim_tick BIGINT UNSIGNED NOT NULL,
+  world_version BIGINT UNSIGNED NOT NULL,
   event_kind VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   actor_user_id BIGINT UNSIGNED NULL DEFAULT NULL,
   action VARCHAR(32) NOT NULL,
@@ -110,8 +112,39 @@ CREATE TABLE IF NOT EXISTS simulation_log (
   outcome VARCHAR(32) NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
+  KEY simulation_log_tick (sim_tick, id),
   KEY simulation_log_actor (actor_user_id),
-  CONSTRAINT simulation_log_kind CHECK (event_kind IN ('scheduled', 'external', 'action'))
+  CONSTRAINT simulation_log_kind CHECK (event_kind IN (
+    'world_start', 'world_stop', 'session_start', 'session_stop',
+    'season', 'battle', 'first_contact',
+    'entity_created', 'entity_destroyed', 'entity_released',
+    'trace_mode', 'trace_target', 'log_drop'))
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS simulation_trace (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  sim_tick BIGINT UNSIGNED NOT NULL,
+  world_version BIGINT UNSIGNED NOT NULL,
+  event_kind VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  actor_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  target_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  action_id SMALLINT UNSIGNED NULL DEFAULT NULL,
+  entity_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  old_value VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+  new_value VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+  detail VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+  log_rank TINYINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY simulation_trace_tick (sim_tick, id),
+  CONSTRAINT simulation_trace_rank CHECK (log_rank BETWEEN 1 AND 9),
+  CONSTRAINT simulation_trace_kind CHECK (event_kind IN (
+    'world_start', 'world_stop', 'session_start', 'session_stop',
+    'season', 'battle', 'first_contact',
+    'entity_created', 'entity_destroyed', 'entity_released',
+    'trace_mode', 'trace_target',
+    'command_rejected', 'command_accepted', 'position_settled',
+    'inventory_change', 'vitals_change', 'affordance_rebuilt'))
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS agent (

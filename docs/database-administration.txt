@@ -134,8 +134,9 @@ sim.cnf
     has [client], host=localhost, the socket, user=gamed_sim, and
     the password. An IP in host uses the same user at @'%'. The
     account inserts
-    simulation_log and nothing else. core.grant_game_accounts
-    applies that insert per game database.
+    simulation_log and simulation_trace. core.grant_game_accounts
+    applies those inserts per game database. gameweb selects
+    simulation_log. simulation_trace stays off the panel.
 
 
 Accounts, once

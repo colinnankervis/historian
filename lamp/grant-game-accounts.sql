@@ -62,7 +62,7 @@ BEGIN
       SET host_name = '%';
     END IF;
     SET n = 0;
-    WHILE n < 28 DO
+    WHILE n < 29 DO
       SET n = n + 1;
       SET @hg_sql = CASE n
         WHEN 1 THEN CONCAT(
@@ -149,6 +149,9 @@ BEGIN
         WHEN 28 THEN CONCAT(
           'GRANT SELECT, INSERT, DELETE ON `', p_database,
           '`.agent_profile TO ''gamed_provision''@''', host_name, '''')
+        WHEN 29 THEN CONCAT(
+          'GRANT INSERT ON `', p_database,
+          '`.simulation_trace TO ''gamed_sim''@''', host_name, '''')
       END;
       PREPARE hg_grant FROM @hg_sql;
       EXECUTE hg_grant;
