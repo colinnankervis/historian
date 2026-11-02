@@ -2,8 +2,9 @@
 -- mode 0400, not on the command line. Do not run this file.
 -- CREATE USER uses the sample password, and the game lines name
 -- game_alpha. account-hosts.sql copies the real hash onto @'%'.
--- INSERT on core.operator_audit and the catalog select are granted
--- by lamp/grant-provision.sql.
+-- The catalog select is granted by lamp/grant-provision.sql.
+-- The master writes core.operator_audit on the provisioning
+-- connection. This account does not.
 -- The game-database lines are the privilege list. Their sample name
 -- is game_alpha. core.grant_game_accounts applies them to the catalog
 -- database_name. The master skips every GRANT line.

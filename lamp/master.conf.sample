@@ -11,3 +11,7 @@ game_root=/home/gamed
 control_port=7700
 game_port_base=9000
 game_port_count=100
+# pair and agent are yes or no. A missing line is no.
+# The master reads them once, at startup.
+pair=yes
+agent=yes

@@ -32,11 +32,12 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON core.membership TO 'gameweb'@'localhost'
 GRANT SELECT, INSERT, UPDATE, DELETE ON core.membership TO 'gameweb'@'%';
 
 -- A pending catalog request. The default state is pending.
--- gameweb sets opcode. The master clears it. gameweb cannot write
--- host, port, heartbeat, or state.
+-- gameweb sets opcode and agent_opcode. The master clears them.
+-- gameweb cannot write host, agent host, port, heartbeat, state,
+-- or agent_state.
 GRANT INSERT (game_name, database_name, config_name, requester_id, opcode)
   ON core.catalog TO 'gameweb'@'localhost';
 GRANT INSERT (game_name, database_name, config_name, requester_id, opcode)
   ON core.catalog TO 'gameweb'@'%';
-GRANT UPDATE (opcode) ON core.catalog TO 'gameweb'@'localhost';
-GRANT UPDATE (opcode) ON core.catalog TO 'gameweb'@'%';
+GRANT UPDATE (opcode, agent_opcode) ON core.catalog TO 'gameweb'@'localhost';
+GRANT UPDATE (opcode, agent_opcode) ON core.catalog TO 'gameweb'@'%';

@@ -23,10 +23,12 @@ the listener address. The panel's path is `MASTER_CONF` in
 `/var/www/html/lib/app.php`. The provisioning credential file stays mode
 `0400`. PHP cannot read it. The communication daemon reads
 `/etc/gamed/comm.cnf`. The simulation daemon reads
-`/etc/gamed/sim.cnf`. The agent daemon reads `/etc/gamed/agent.cnf`.
+`/etc/gamed/sim.cnf`. The plane host and the worker read
+`/etc/gamed/agent.cnf`.
 All three are mode `0400`. `gamed_sim` inserts
 `simulation_log` and `simulation_trace`. `gamed_agent` inserts
-`agent_log` and `core.operator_audit`.
+`agent_log`. The master inserts `core.operator_audit` through
+`gamed_provision`.
 
 In each of those credential files, `host=localhost` selects the
 socket account. An IP in `host` selects the TCP account, the same
