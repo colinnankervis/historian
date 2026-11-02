@@ -100,7 +100,20 @@ delimited file. A DBA may truncate the table. Two runs with the
 same seed and the same command log match when ordered by
 `sim_tick`, then `id`, aside from `created_at`.
 
-Agent log. Tasks from the AI agent daemon.
+Agent log. The agent account inserts it. Columns are `sim_tick`,
+`generation`, `event_kind`, optional `agent_id`, `action`, optional
+`target`, `outcome`, and `created_at`. `event_kind` is `host`,
+`worker`, `think`, or `log_drop`. `agent_id` references `agent(id)`
+and is set null when that agent row is deleted. A host row leaves
+`agent_id` null and stores `sim_tick` 0 and `generation` 0.
+`generation` is the published view generation. The simulation log
+keeps the column name `world_version`. Both log cards label that
+cell Generation. `lamp/alter-agent-log.sql` reshapes an existing
+game database. It does not drop the database, the agent rows, or
+the grants. `CREATE TABLE IF NOT EXISTS` leaves a table that is
+already there. `TRUNCATE` can be refused because of the foreign
+key, and those rows stay. `DELETE FROM agent_log` clears the child
+table. The logs page reads the table on each request.
 
 Agent identity. One row per agent in that game's database:
 `agent_name`, `config_name` (the same name), and `key_hash`.
@@ -186,10 +199,19 @@ That select omits `key_hash`. It may `SELECT`, `INSERT`,
 `agent`, `player_profile`, `family` (including `key_hash`), and
 `family_actor`, and may `SELECT` `agent_id`, `spawn_location`,
 `agent_name`, `created_at`, and `updated_at` on `agent_profile`.
-`gamed_sim` gains no new table. The
+`gamed_sim` gains no new table. `gamed_agent` selects `id`,
+`agent_name`, and `config_name` on `agent`, `id` and `family_name`
+on `family`, and `id`, `family_id`, and `caste` on `family_actor`.
+Those selects omit `key_hash`. It inserts `agent_log`
+(`sim_tick`, `generation`, `event_kind`, `agent_id`, `action`,
+`target`, `outcome`). It inserts
+`core.operator_audit` (`actor`, `target`, `action`, `outcome`) and
+selects `database_name`, `game_name`, and `config_name` on
+`core.catalog`. The
 communication, simulation, and agent accounts write their own logs
 and read what their job requires. They do not advance the catalog.
-`gameweb`, `gamed_provision`, `gamed_comm`, and `gamed_sim` each
+`gameweb`, `gamed_provision`, `gamed_comm`, `gamed_sim`, and
+`gamed_agent` each
 exist at `@localhost` and at `@%`. The privileges in this section
 are the same on both rows. `@localhost` is the socket. `@%` is TCP.
 

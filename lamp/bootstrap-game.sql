@@ -162,11 +162,18 @@ CREATE TABLE IF NOT EXISTS agent (
 
 CREATE TABLE IF NOT EXISTS agent_log (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  sim_tick BIGINT UNSIGNED NOT NULL,
+  generation BIGINT UNSIGNED NOT NULL,
+  event_kind VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   agent_id BIGINT UNSIGNED NULL DEFAULT NULL,
-  task VARCHAR(255) NOT NULL,
+  action VARCHAR(32) NOT NULL,
+  target VARCHAR(64) NULL DEFAULT NULL,
+  outcome VARCHAR(32) NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
+  KEY agent_log_tick (sim_tick, id),
   KEY agent_log_agent (agent_id),
+  CONSTRAINT agent_log_kind CHECK (event_kind IN ('host', 'worker', 'think', 'log_drop')),
   CONSTRAINT agent_log_agent FOREIGN KEY (agent_id) REFERENCES agent (id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 

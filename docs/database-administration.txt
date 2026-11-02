@@ -138,20 +138,34 @@ sim.cnf
     applies those inserts per game database. gameweb selects
     simulation_log. simulation_trace stays off the panel.
 
+agent.cnf
+    Mode 0400. MariaDB option file for gamed_agent. agentd and the
+    host read it. The lab file has [client], host=localhost, the
+    socket, user=gamed_agent, and the password. An IP in host uses
+    the same user at @'%'. The account inserts core.operator_audit
+    (actor, target, action, outcome) and selects database_name,
+    game_name, and config_name on core.catalog. Per game it selects
+    id, agent_name, and config_name on agent, id and family_name on
+    family, and id, family_id, and caste on family_actor, and it
+    inserts agent_log. The agent and family selects omit key_hash.
+    lamp/grant-provision.sql applies the core lines.
+    core.grant_game_accounts applies the game lines.
+
 
 Accounts, once
 --------------
 
-Create the four accounts at @localhost before the first bootstrap,
+Create the five accounts at @localhost before the first bootstrap,
 with the passwords that are already in the cnf files. Do not pass
 those passwords on the command line. A clean does not drop these
 accounts and does not change their passwords.
 
-lamp/grant-comm.sql and lamp/grant-sim.sql still say
-IDENTIFIED BY 'replace-me' and grant on the sample database
-game_alpha. Do not run them. They are the privilege lists.
+lamp/grant-comm.sql, lamp/grant-sim.sql, and lamp/grant-agent.sql
+still say IDENTIFIED BY 'replace-me' and grant on the sample
+database game_alpha. Do not run them. They are the privilege lists.
 core.grant_game_accounts applies the game lines. The membership
-select for gamed_comm is in lamp/grant-provision.sql.
+select for gamed_comm, and the operator_audit insert and catalog
+select for gamed_agent, are in lamp/grant-provision.sql.
 
 
 Clean
@@ -165,7 +179,8 @@ From the historian directory, as the operator:
     mysql --protocol=socket < lamp/clean.sql
 
 This strips every privilege from gamed_provision, gameweb,
-gamed_comm, and gamed_sim, at @localhost and at @'%'. It then
+gamed_comm, gamed_sim, and gamed_agent, at @localhost and at @'%'.
+It then
 drops every database except mysql, information_schema,
 performance_schema, and sys. Game databases go before core,
 because a game table references core.users. A database name that
@@ -298,7 +313,7 @@ web host.
 
 host1, the panel
     gameweb.cnf and master.conf. No gamed.cnf, comm.cnf,
-    sim.cnf, or control.key. The pages read the control secret
+    sim.cnf, agent.cnf, or control.key. The pages read the control secret
     from the [control] section of gameweb.cnf.
 
     master.conf is the same file the master reads on host3.
@@ -326,7 +341,7 @@ host2, the database
     clean and the populate scripts here through the local socket. The
     client passwords live on host1 and host3.
 
-    Accounts are the same four users at @localhost and at @'%'.
+    Accounts are the same five users at @localhost and at @'%'.
     @localhost is a socket client on the database host.
     @'%' is a TCP client, which is the panel on host1 and the
     daemons on host3. Privileges stay the lists already
@@ -343,7 +358,8 @@ host2, the database
     matches that address.
 
 host3, the game host
-    master.conf, gamed.cnf, comm.cnf, sim.cnf, and control.key.
+    master.conf, gamed.cnf, comm.cnf, sim.cnf, agent.cnf, and
+    control.key.
     master.conf is readable by the account that runs the master.
     bind_address is host3. php_peer is host1.
     credential_file is /etc/gamed/gamed.cnf. game_root,
@@ -352,16 +368,17 @@ host3, the game host
 
     Each cnf is mode 0400, with host set to host2's lab address
     and no socket line. The users are gamed_provision,
-    gamed_comm, and gamed_sim. The master, the communication
-    child, and the simulation child pass that file to the
-    client library and connect from there.
+    gamed_comm, gamed_sim, and gamed_agent. The master, the
+    communication child, the simulation child, and agentd pass
+    that file to the client library and connect from there.
 
     control.key is mode 0400 and the same 64 hex digits as
     host1's [control] key. /home/gamed and the game config files
     stay on this host. The panel never reads them.
 
 Traffic is four paths. host1 to host2 on 3306 as gameweb.
-host3 to host2 on 3306 as the three daemon accounts. host1 to
+host3 to host2 on 3306 as gamed_provision, gamed_comm,
+gamed_sim, and gamed_agent. host1 to
 host3 on control_port, which the master accepts because
 php_peer is host1. Players to host3 on the published game port.
 

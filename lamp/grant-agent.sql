@@ -1,0 +1,26 @@
+-- Agent login. The password belongs in /etc/gamed/agent.cnf,
+-- mode 0400, not on the command line. Do not run this file.
+-- CREATE USER uses the sample password, and the game lines name
+-- game_alpha. account-hosts.sql copies the real hash onto @'%'.
+-- INSERT on core.operator_audit and the catalog select are granted
+-- by lamp/grant-provision.sql.
+-- The game-database lines are the privilege list. Their sample name
+-- is game_alpha. core.grant_game_accounts applies them to the catalog
+-- database_name. The master skips every GRANT line.
+-- The agent select is id, agent_name, and config_name. It omits
+-- key_hash. The family select is id and family_name. It omits
+-- key_hash. family_actor is id, family_id, and caste. The account
+-- inserts agent_log.
+
+CREATE USER IF NOT EXISTS 'gamed_agent'@'localhost' IDENTIFIED BY 'replace-me';
+
+-- The game lines are the sample list.
+-- core.grant_game_accounts applies that list to @localhost and @'%'.
+GRANT SELECT (id, agent_name, config_name) ON game_alpha.agent TO 'gamed_agent'@'localhost';
+GRANT SELECT (id, agent_name, config_name) ON game_alpha.agent TO 'gamed_agent'@'%';
+GRANT SELECT (id, family_name) ON game_alpha.family TO 'gamed_agent'@'localhost';
+GRANT SELECT (id, family_name) ON game_alpha.family TO 'gamed_agent'@'%';
+GRANT SELECT (id, family_id, caste) ON game_alpha.family_actor TO 'gamed_agent'@'localhost';
+GRANT SELECT (id, family_id, caste) ON game_alpha.family_actor TO 'gamed_agent'@'%';
+GRANT INSERT ON game_alpha.agent_log TO 'gamed_agent'@'localhost';
+GRANT INSERT ON game_alpha.agent_log TO 'gamed_agent'@'%';

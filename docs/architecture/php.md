@@ -122,7 +122,15 @@ active-player list does not include the key hash. `gameweb`
 selects these rows and does not write the log tables. The per-game
 select is the privilege list in `lamp/grant-gameweb-logs.sql`.
 `core.grant_game_accounts` applies it. `gamed_provision` has
-`EXECUTE` on that procedure and no `GRANT OPTION`.
+`EXECUTE` on that procedure and no `GRANT OPTION`. Each card
+runs its `SELECT` on that request. An empty table is the text
+`No rows.` A running simulation or agent daemon inserts again
+after the rows are cleared, so a refresh shows the new rows.
+`communication_log` stays empty until the next session event.
+`agent_log.agent_id` references `agent`, so a refused `TRUNCATE`
+leaves the old rows. `DELETE FROM agent_log` clears them. The
+agent card columns match the simulation card: When, Tick,
+Generation, Agent, Action, Target, Outcome, Kind.
 
 Boards
 ------

@@ -1,7 +1,8 @@
 -- Apply the per-database privilege list to one catalog database.
 -- The lists stay in lamp/grant-gameweb-active.sql,
 -- lamp/grant-gameweb-logs.sql, lamp/grant-comm.sql,
--- lamp/grant-sim.sql, and the GRANT tail of lamp/bootstrap-game.sql.
+-- lamp/grant-sim.sql, lamp/grant-agent.sql, and the GRANT tail of
+-- lamp/bootstrap-game.sql.
 -- This procedure is what applies them.
 --
 -- SQL SECURITY DEFINER. The definer is colin@localhost.
@@ -62,7 +63,7 @@ BEGIN
       SET host_name = '%';
     END IF;
     SET n = 0;
-    WHILE n < 29 DO
+    WHILE n < 33 DO
       SET n = n + 1;
       SET @hg_sql = CASE n
         WHEN 1 THEN CONCAT(
@@ -152,6 +153,18 @@ BEGIN
         WHEN 29 THEN CONCAT(
           'GRANT INSERT ON `', p_database,
           '`.simulation_trace TO ''gamed_sim''@''', host_name, '''')
+        WHEN 30 THEN CONCAT(
+          'GRANT SELECT (id, agent_name, config_name) ON `', p_database,
+          '`.agent TO ''gamed_agent''@''', host_name, '''')
+        WHEN 31 THEN CONCAT(
+          'GRANT SELECT (id, family_name) ON `', p_database,
+          '`.family TO ''gamed_agent''@''', host_name, '''')
+        WHEN 32 THEN CONCAT(
+          'GRANT SELECT (id, family_id, caste) ON `', p_database,
+          '`.family_actor TO ''gamed_agent''@''', host_name, '''')
+        WHEN 33 THEN CONCAT(
+          'GRANT INSERT ON `', p_database,
+          '`.agent_log TO ''gamed_agent''@''', host_name, '''')
       END;
       PREPARE hg_grant FROM @hg_sql;
       EXECUTE hg_grant;

@@ -151,8 +151,17 @@ row on disconnect. It may `SELECT` `agent`, `player_profile`,
 `communication_log`, including `agent_id` and `family_id`. `SELECT` on `core.membership` for `gamed_comm`
 is granted by `lamp/grant-provision.sql`. `gamed_sim` may
 insert `simulation_log` and `simulation_trace`. Its password is in `/etc/gamed/sim.cnf`.
-`lamp/grant-sim.sql` is the sample list and is not run. Each of
-`gameweb`, `gamed_provision`, `gamed_comm`, and `gamed_sim` also
+`lamp/grant-sim.sql` is the sample list and is not run. `gamed_agent`
+selects `id`, `agent_name`, and `config_name` on `agent`, `id` and
+`family_name` on `family`, and `id`, `family_id`, and `caste` on
+`family_actor`. Those selects omit `key_hash`. It inserts `agent_log`.
+It inserts `core.operator_audit` (`actor`, `target`, `action`,
+`outcome`) and selects `database_name`, `game_name`, and
+`config_name` on `core.catalog`. Its password is in
+`/etc/gamed/agent.cnf`. `lamp/grant-agent.sql` is the sample list
+and is not run. The core lines are in `lamp/grant-provision.sql`.
+Each of `gameweb`, `gamed_provision`, `gamed_comm`, `gamed_sim`, and
+`gamed_agent` also
 exists at `@%`. `@localhost` is the socket and `@%` is TCP.
 `lamp/account-hosts.sql` copies the password and grants
 `gamed_provision` its schema privileges on both rows.
@@ -164,7 +173,7 @@ at both hosts.
 
 The privilege lists stay in `lamp/grant-gameweb-active.sql`,
 `lamp/grant-gameweb-logs.sql`, `lamp/grant-comm.sql`,
-`lamp/grant-sim.sql`, and the `GRANT` tail of
+`lamp/grant-sim.sql`, `lamp/grant-agent.sql`, and the `GRANT` tail of
 `lamp/bootstrap-game.sql`. Their sample database
 name is `game_alpha`. `core.grant_game_accounts` applies them. The
 procedure takes the catalog `database_name`. `gamed_provision` has
