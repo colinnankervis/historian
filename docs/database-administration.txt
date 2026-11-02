@@ -139,12 +139,12 @@ sim.cnf
     simulation_log. simulation_trace stays off the panel.
 
 agent.cnf
-    Mode 0400. MariaDB option file for gamed_agent. agentd and the
-    host read it. The lab file has [client], host=localhost, the
+    Mode 0400. MariaDB option file for gamed_agent. The plane host
+    and the worker read it. The lab file has [client], host=localhost, the
     socket, user=gamed_agent, and the password. An IP in host uses
-    the same user at @'%'. The account inserts core.operator_audit
-    (actor, target, action, outcome) and selects database_name,
-    game_name, and config_name on core.catalog. Per game it selects
+    the same user at @'%'. The account selects database_name,
+    game_name, and config_name on core.catalog. The master inserts
+    core.operator_audit through gamed_provision. Per game it selects
     id, agent_name, and config_name on agent, id and family_name on
     family, and id, family_id, and caste on family_actor, and it
     inserts agent_log. The agent and family selects omit key_hash.
@@ -164,8 +164,10 @@ lamp/grant-comm.sql, lamp/grant-sim.sql, and lamp/grant-agent.sql
 still say IDENTIFIED BY 'replace-me' and grant on the sample
 database game_alpha. Do not run them. They are the privilege lists.
 core.grant_game_accounts applies the game lines. The membership
-select for gamed_comm, and the operator_audit insert and catalog
+select for gamed_comm, and the catalog
 select for gamed_agent, are in lamp/grant-provision.sql.
+The operator_audit insert for the master is the provisioning grant
+in that same file.
 
 
 Clean
@@ -369,7 +371,7 @@ host3, the game host
     Each cnf is mode 0400, with host set to host2's lab address
     and no socket line. The users are gamed_provision,
     gamed_comm, gamed_sim, and gamed_agent. The master, the
-    communication child, the simulation child, and agentd pass
+    communication child, the simulation child, and the plane host pass
     that file to the client library and connect from there.
 
     control.key is mode 0400 and the same 64 hex digits as

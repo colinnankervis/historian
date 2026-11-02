@@ -2,7 +2,8 @@
 -- gamed_provision may read a catalog row and set state, host_id,
 -- published_port, and game_heartbeat. MariaDB requires SELECT on
 -- every column named in the WHERE clause.
--- It may set opcode only to NULL. That consumes the request.
+-- It may set opcode and agent_opcode only to NULL. That consumes
+-- the request. It may set agent_state and agent_host_id.
 -- It may not set a new opcode, and it may not change names or the
 -- requester. gameweb is the writer of those.
 -- A bootstrap script still must not mark a catalog row ready.
@@ -18,15 +19,19 @@ GRANT CREATE, DROP, REFERENCES, INDEX, ALTER, SHOW DATABASES,
 
 GRANT SELECT ON core.catalog TO 'gamed_provision'@'localhost';
 GRANT SELECT ON core.catalog TO 'gamed_provision'@'%';
-GRANT UPDATE (state, host_id, published_port, game_heartbeat, opcode)
+GRANT UPDATE (state, host_id, published_port, game_heartbeat, opcode,
+  agent_state, agent_host_id, agent_opcode)
   ON core.catalog TO 'gamed_provision'@'localhost';
-GRANT UPDATE (state, host_id, published_port, game_heartbeat, opcode)
+GRANT UPDATE (state, host_id, published_port, game_heartbeat, opcode,
+  agent_state, agent_host_id, agent_opcode)
   ON core.catalog TO 'gamed_provision'@'%';
 
 -- The master registers its host from master.conf and refreshes
 -- the host heartbeat about once a minute.
 -- Role check for control opcodes. application_admin is the five
--- lifecycle opcodes. membership master is create-agent and delete-agent.
+-- pair opcodes and start-agent, stop-agent, and restart-agent.
+-- membership master is create-agent, delete-agent, create-family,
+-- and delete-family.
 -- The admin check is a DEFINER function. A column SELECT on core.users
 -- makes MariaDB refuse REFERENCES when this account creates a game
 -- table whose foreign key points at users. Global REFERENCES does not
@@ -84,17 +89,22 @@ GRANT SELECT (user_id, catalog_id, member_role)
 
 GRANT SELECT ON core.hosts TO 'gamed_provision'@'localhost';
 GRANT SELECT ON core.hosts TO 'gamed_provision'@'%';
-GRANT INSERT (host_id, display_name, address, heartbeat)
+GRANT INSERT (host_id, display_name, address, control_port,
+  pair_supervise, agent_supervise, heartbeat)
   ON core.hosts TO 'gamed_provision'@'localhost';
-GRANT INSERT (host_id, display_name, address, heartbeat)
+GRANT INSERT (host_id, display_name, address, control_port,
+  pair_supervise, agent_supervise, heartbeat)
   ON core.hosts TO 'gamed_provision'@'%';
-GRANT UPDATE (display_name, address, heartbeat)
+GRANT UPDATE (display_name, address, control_port,
+  pair_supervise, agent_supervise, heartbeat)
   ON core.hosts TO 'gamed_provision'@'localhost';
-GRANT UPDATE (display_name, address, heartbeat)
+GRANT UPDATE (display_name, address, control_port,
+  pair_supervise, agent_supervise, heartbeat)
   ON core.hosts TO 'gamed_provision'@'%';
 
 -- A game config that omits ruleset_name or root_store_location is stopped
--- by the master. The logging thread records that stop here.
+-- by the master. The logging thread records that stop here. The same
+-- insert records supervise and each host start or stop.
 -- actor_user_id stays null, so this grant does not cover that column.
 GRANT INSERT (actor, target, action, outcome)
   ON core.operator_audit TO 'gamed_provision'@'localhost';
@@ -106,14 +116,10 @@ GRANT INSERT (actor, target, action, outcome)
 GRANT SELECT ON core.membership TO 'gamed_comm'@'localhost';
 GRANT SELECT ON core.membership TO 'gamed_comm'@'%';
 
--- agentd records its own startup and each host start or stop.
--- actor_user_id stays null, so this grant does not cover that column.
--- The host reads the catalog database name when host.conf omits it.
--- These are not applied by core.grant_game_accounts.
-GRANT INSERT (actor, target, action, outcome)
-  ON core.operator_audit TO 'gamed_agent'@'localhost';
-GRANT INSERT (actor, target, action, outcome)
-  ON core.operator_audit TO 'gamed_agent'@'%';
+-- The master writes supervise and each host start or stop on the
+-- provisioning connection above. The plane host does not write
+-- this table. It reads the catalog database name when host.conf
+-- omits it. These selects are not applied by core.grant_game_accounts.
 GRANT SELECT (database_name, game_name, config_name)
   ON core.catalog TO 'gamed_agent'@'localhost';
 GRANT SELECT (database_name, game_name, config_name)

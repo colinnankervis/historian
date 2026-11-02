@@ -155,9 +155,9 @@ insert `simulation_log` and `simulation_trace`. Its password is in `/etc/gamed/s
 selects `id`, `agent_name`, and `config_name` on `agent`, `id` and
 `family_name` on `family`, and `id`, `family_id`, and `caste` on
 `family_actor`. Those selects omit `key_hash`. It inserts `agent_log`.
-It inserts `core.operator_audit` (`actor`, `target`, `action`,
-`outcome`) and selects `database_name`, `game_name`, and
-`config_name` on `core.catalog`. Its password is in
+It selects `database_name`, `game_name`, and
+`config_name` on `core.catalog`. The plane host does not insert
+`core.operator_audit`. Its password is in
 `/etc/gamed/agent.cnf`. `lamp/grant-agent.sql` is the sample list
 and is not run. The core lines are in `lamp/grant-provision.sql`.
 Each of `gameweb`, `gamed_provision`, `gamed_comm`, `gamed_sim`, and
@@ -179,7 +179,8 @@ name is `game_alpha`. `core.grant_game_accounts` applies them. The
 procedure takes the catalog `database_name`. `gamed_provision` has
 `EXECUTE` on that procedure and no `GRANT OPTION`. It may insert
 `core.operator_audit` (`actor`, `target`, `action`, `outcome`) when
-a game config omits `ruleset_name` or `root_store_location`. The master keeps
+a game config omits `ruleset_name` or `root_store_location`, and
+for `supervise` and each host start or stop. The master keeps
 `CREATE TABLE`. It has no `GRANT OPTION` and skips every `GRANT`
 line. It calls the procedure after it creates the tables and before
 it marks the catalog row ready. A database created before that call
