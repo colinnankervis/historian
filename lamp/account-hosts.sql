@@ -1,5 +1,5 @@
 -- TCP row for each application account.
--- Run as the operator, through the socket, after the four
+-- Run as the operator, through the socket, after the five
 -- @localhost accounts exist and before any GRANT to @'%'.
 --
 -- @localhost is the socket. @'%' is any TCP client. The password
@@ -59,6 +59,7 @@ DELIMITER ;
 CALL tmp_clone_tcp('gamed_provision');
 CALL tmp_clone_tcp('gamed_comm');
 CALL tmp_clone_tcp('gamed_sim');
+CALL tmp_clone_tcp('gamed_agent');
 CALL tmp_clone_tcp('gameweb');
 DROP PROCEDURE tmp_clone_tcp;
 

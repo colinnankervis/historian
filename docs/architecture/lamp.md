@@ -34,9 +34,11 @@ runs DDL, heartbeats, and endpoint updates. Communication,
 simulation, and agent accounts are narrower: their logs, and the
 reads their job needs. `gamed_comm` reads `active_player`, deletes
 that row on disconnect, and inserts `communication_log`. `gamed_sim` inserts `simulation_log` and `simulation_trace`.
-The simulation password is in `/etc/gamed/sim.cnf`.
+The simulation password is in `/etc/gamed/sim.cnf`. `gamed_agent`
+inserts `agent_log` and `core.operator_audit`, and reads the script
+selector. Its password is in `/etc/gamed/agent.cnf`.
 
-Each of `gameweb`, `gamed_provision`, `gamed_comm`, and `gamed_sim`
+Each of `gameweb`, `gamed_provision`, `gamed_comm`, `gamed_sim`, and `gamed_agent`
 is two rows with the same password and the same privileges.
 `@localhost` is the Unix socket. `@%` is TCP from any client
 address. `lamp/account-hosts.sql` copies the socket password onto

@@ -105,3 +105,16 @@ GRANT INSERT (actor, target, action, outcome)
 -- This is not applied by core.grant_game_accounts.
 GRANT SELECT ON core.membership TO 'gamed_comm'@'localhost';
 GRANT SELECT ON core.membership TO 'gamed_comm'@'%';
+
+-- agentd records its own startup and each host start or stop.
+-- actor_user_id stays null, so this grant does not cover that column.
+-- The host reads the catalog database name when host.conf omits it.
+-- These are not applied by core.grant_game_accounts.
+GRANT INSERT (actor, target, action, outcome)
+  ON core.operator_audit TO 'gamed_agent'@'localhost';
+GRANT INSERT (actor, target, action, outcome)
+  ON core.operator_audit TO 'gamed_agent'@'%';
+GRANT SELECT (database_name, game_name, config_name)
+  ON core.catalog TO 'gamed_agent'@'localhost';
+GRANT SELECT (database_name, game_name, config_name)
+  ON core.catalog TO 'gamed_agent'@'%';
