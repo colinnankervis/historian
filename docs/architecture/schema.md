@@ -102,18 +102,23 @@ same seed and the same command log match when ordered by
 
 Agent log. The agent account inserts it. Columns are `sim_tick`,
 `generation`, `event_kind`, optional `agent_id`, `action`, optional
-`target`, `outcome`, and `created_at`. `event_kind` is `host`,
-`worker`, `think`, or `log_drop`. `agent_id` references `agent(id)`
-and is set null when that agent row is deleted. A host row leaves
+`command`, optional `target`, optional `comment`, `outcome`, and
+`created_at`. `event_kind` is `host`, `worker`, `think`, or
+`log_drop`. `command` is the small return code on a think row and
+null on the others. `target` is a short name or object id.
+`comment` is the remark. `agent_id` references `agent(id)` and is
+set null when that agent row is deleted. A host row leaves
 `agent_id` null and stores `sim_tick` 0 and `generation` 0.
 `generation` is the published view generation. The simulation log
 keeps the column name `world_version`. Both log cards label that
-cell Generation. `lamp/alter-agent-log.sql` reshapes an existing
-game database. It does not drop the database, the agent rows, or
-the grants. `CREATE TABLE IF NOT EXISTS` leaves a table that is
-already there. `TRUNCATE` can be refused because of the foreign
-key, and those rows stay. `DELETE FROM agent_log` clears the child
-table. The logs page reads the table on each request.
+cell Generation. `lamp/alter-agent-log.sql` is the earlier reshape.
+`lamp/alter-agent-log-comment.sql` renames the old `target` to
+`comment` and adds `command` and the short `target`. Neither file
+drops the database, the agent rows, or the grants.
+`CREATE TABLE IF NOT EXISTS` leaves a table that is already there.
+`TRUNCATE` can be refused because of the foreign key, and those
+rows stay. `DELETE FROM agent_log` clears the child table. The
+logs page reads the table on each request.
 
 Agent identity. One row per agent in that game's database:
 `agent_name`, `config_name` (the same name), and `key_hash`.
@@ -204,7 +209,7 @@ That select omits `key_hash`. It may `SELECT`, `INSERT`,
 on `family`, and `id`, `family_id`, and `caste` on `family_actor`.
 Those selects omit `key_hash`. It inserts `agent_log`
 (`sim_tick`, `generation`, `event_kind`, `agent_id`, `action`,
-`target`, `outcome`). It inserts
+`command`, `target`, `comment`, `outcome`). It inserts
 `core.operator_audit` (`actor`, `target`, `action`, `outcome`) and
 selects `database_name`, `game_name`, and `config_name` on
 `core.catalog`. The

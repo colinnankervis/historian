@@ -6,8 +6,9 @@
 -- are the whole table. communication_log event_kind includes the
 -- disconnect reasons. simulation_log includes sim_tick, world_version,
 -- actor_user_id, action, target, and outcome. agent_log includes
--- sim_tick, generation, event_kind, agent_id, action, target, and
--- outcome. The page joins agent for agent_name. simulation_trace is
+-- sim_tick, generation, event_kind, agent_id, action, command,
+-- target, comment, and outcome. The page joins agent for
+-- agent_name. simulation_trace is
 -- not on this page.
 -- game_alpha is the sample name. This file is the privilege list.
 -- core.grant_game_accounts applies it to the catalog database_name.
