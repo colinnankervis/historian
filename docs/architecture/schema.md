@@ -126,6 +126,10 @@ set null when that agent row is deleted. A host row leaves
 `generation` is the published view generation. The simulation log
 keeps the column name `world_version`. Both log cards label that
 cell Generation.
+Additional nullable columns for the regression-floor narrating trace
+(`sketch_id`, `cursor`, `revision`, `resume_token`, `reject_reason`,
+`affordance_id`, `request_seq`) are specified in
+`docs/architecture/agent-log-regression.md`.
 `CREATE TABLE IF NOT EXISTS` leaves a table that is already there.
 `TRUNCATE` can be refused because of the foreign key, and those
 rows stay. `DELETE FROM agent_log` clears the child table. The
