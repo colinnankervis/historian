@@ -4,15 +4,17 @@
 -- lamp/grant-gameweb-active.sql. gameweb may not insert, update, or
 -- delete the log tables. The communication and simulation selects
 -- are the whole table. communication_log event_kind includes the
--- disconnect reasons. simulation_log includes sim_tick, world_version,
--- actor_user_id, action, target, target_kind, and outcome. agent_log includes
+-- disconnect reasons. simulation_log includes sim_tick, generation,
+-- world_version, actor_user_id, action, target, target_kind, and
+-- outcome. agent_log includes
 -- sim_tick, generation, world_version, agent_version, event_kind,
 -- agent_id, action, command, target, target_kind, comment, outcome,
 -- sketch_id, cursor, revision, resume_token, reject_reason,
 -- affordance_id, and request_seq. The page joins agent for
 -- agent_name. simulation_trace is on this page. gameweb selects
--- the whole table. The world_version column is the simulation
--- counter, not generation.
+-- the whole table. generation is the world generation counter
+-- at the moment the event is stamped. world_version stays the
+-- world counter.
 -- game_alpha is the sample name. This file is the privilege list.
 -- core.grant_game_accounts applies it to the catalog database_name.
 -- gamed_provision has EXECUTE on that procedure and no GRANT OPTION.
