@@ -86,9 +86,12 @@ foreign keys are added after `agent` and `family` exist. A denial
 row has no key and no hash.
 
 Simulation log. The simulation account inserts it. The high-level
-table stays on. Columns are `sim_tick`, `world_version`,
-`event_kind`, optional `actor_user_id`, `action`, optional
-`target`, optional `target_kind`, `outcome`, and `created_at`.
+table stays on. Columns are `sim_tick`, `generation`,
+`world_version`, `event_kind`, optional `actor_user_id`, `action`,
+optional `target`, optional `target_kind`, `outcome`, and
+`created_at`. `generation` is the world's generation counter at
+the moment the event is stamped. It is null only on a row that
+predates the column. `world_version` stays the world counter.
 `target_kind` is the ruleset designation of that target (`10`
 deer, `11` meat, `20` hall, `30` body) and is null when the row
 has no entity target. `event_kind` is
@@ -99,9 +102,11 @@ has no entity target. `event_kind` is
 
 Simulation trace. The same account inserts it while the game
 config key `simulation_trace` is on. Columns are `sim_tick`,
-`world_version`, `event_kind`, optional `actor_id`, optional `target_id`, optional
-`target_kind`, `action_id`, and `entity_id`, optional `old_value`, `new_value`,
-and `detail`, `log_rank` from 1 to 9, and `created_at`.
+`generation`, `world_version`, `event_kind`, optional `actor_id`,
+optional `target_id`, optional `target_kind`, `action_id`, and
+`entity_id`, optional `old_value`, `new_value`, and `detail`,
+`log_rank` from 1 to 9, and `created_at`. `generation` is the
+same stamp as the simulation log.
 `event_kind` adds `command_rejected`, `command_accepted`,
 `position_settled`, `inventory_change`, `vitals_change`, and
 `affordance_rebuilt`, and leaves out `log_drop`. `gameweb` does
@@ -111,9 +116,10 @@ same seed and the same command log match when ordered by
 `sim_tick`, then `id`, aside from `created_at`.
 
 Agent log. The agent account inserts it. Columns are `sim_tick`,
-`generation`, `event_kind`, optional `agent_id`, `action`, optional
-`command`, optional `target`, optional `target_kind`, optional
-`comment`, `outcome`, and `created_at`. `event_kind` is `host`,
+`generation`, `world_version`, `agent_version`, `event_kind`,
+optional `agent_id`, `action`, optional `command`, optional
+`target`, optional `target_kind`, optional `comment`, `outcome`,
+and `created_at`. `event_kind` is `host`,
 `worker`, `think`, or `log_drop`. `command` is the small return
 code on a think row and null on the others. `target` is a short
 name or object id. `target_kind` is the ruleset designation of
@@ -123,9 +129,9 @@ host row and a worker row leave it null. `comment` is the remark.
 `agent_id` references `agent(id)` and is
 set null when that agent row is deleted. A host row leaves
 `agent_id` null and stores `sim_tick` 0 and `generation` 0.
-`generation` is the published view generation. The simulation log
-keeps the column name `world_version`. Both log cards label that
-cell Generation.
+`generation` is the published view generation. `world_version`
+and `agent_version` are the counters from that view. A host row
+leaves both null.
 Additional nullable columns for the regression-floor narrating trace
 (`sketch_id`, `cursor`, `revision`, `resume_token`, `reject_reason`,
 `affordance_id`, `request_seq`) are specified in
