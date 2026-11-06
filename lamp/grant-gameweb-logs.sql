@@ -7,7 +7,8 @@
 -- disconnect reasons. simulation_log includes sim_tick, world_version,
 -- actor_user_id, action, target, target_kind, and outcome. agent_log includes
 -- sim_tick, generation, event_kind, agent_id, action, command,
--- target, target_kind, comment, and outcome. The page joins agent for
+-- target, target_kind, comment, outcome, sketch_id, cursor, revision,
+-- resume_token, reject_reason, affordance_id, and request_seq. The page joins agent for
 -- agent_name. simulation_trace is
 -- not on this page.
 -- game_alpha is the sample name. This file is the privilege list.
