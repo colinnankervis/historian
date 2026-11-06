@@ -8,7 +8,8 @@
 -- The master skips every GRANT line.
 -- gamed_sim may insert simulation_log and simulation_trace.
 -- simulation_log is the high-level operator log. simulation_trace
--- is the debug extract. gameweb does not select simulation_trace.
+-- is the debug extract. gameweb selects simulation_trace. The
+-- select is in grant-gameweb-logs.sql.
 
 CREATE USER IF NOT EXISTS 'gamed_sim'@'localhost' IDENTIFIED BY 'replace-me';
 
