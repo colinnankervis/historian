@@ -118,7 +118,7 @@ GRANT SELECT ON core.membership TO 'gamed_comm'@'%';
 
 -- The master writes supervise and each host start or stop on the
 -- provisioning connection above. The plane host does not write
--- this table. It reads the catalog database name when host.conf
+-- this table. It reads the catalog database name when agenthost.conf
 -- omits it. These selects are not applied by core.grant_game_accounts.
 GRANT SELECT (database_name, game_name, config_name)
   ON core.catalog TO 'gamed_agent'@'localhost';
