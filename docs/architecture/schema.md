@@ -195,12 +195,19 @@ as action `create-family`, outcome `name-taken`, actor the host
 id. Another create refusal uses outcome `refused`. PHP records
 outcome `ok` only after the family row is visible.
 
-Family actor. One row per caste in a family, not per live unit.
-`actor_base` is a template id, at least 1. `actor_name` and `caste`
-are the same identifier shape. `singleton` is 0 or 1. Unique on
-`(family_id, caste)` and `(family_id, actor_name)`. Deleting the
-family cascades these rows. This cut loads at most 16 rows at
-login into the communication process. It does not spawn them.
+Family actor. The running bootstrap still creates `family_actor`:
+one row per caste template, `actor_base` at least 1, unique on
+`(family_id, caste)` and `(family_id, actor_name)`, at most 16
+rows loaded at type 3 login. The caste cut removes that table.
+Nothing reads it at login.
+
+That cut adds `caste` and `worker_slot`, specified in agent
+`phase2b-worker-demux.md`. `caste` is one row per loaded family
+army: `id`, `family_id`, `caste_type`, `ordinal`. `worker_slot`
+is the host grid, including empty slots, and records which agent
+or caste occupies each slot and the roster cap. The agenthost is
+the only writer. `gameweb` may select both for a later card.
+Unit bodies are not rows in either table.
 
 Privileges
 ----------
@@ -235,14 +242,19 @@ creates a game table whose foreign key points at `users`. It may
 `UPDATE` `agent_id`, `spawn_location`, and `agent_name`. It may
 `SELECT` `id`, `family_name`, `spawn_location`, `created_at`, and
 `updated_at` on `family`, and `UPDATE` only `spawn_location`.
-That select omits `key_hash`. It may `SELECT`, `INSERT`,
-`UPDATE`, and `DELETE` `family_actor`. `gamed_comm` may `SELECT`
+That select omits `key_hash`. The running grants still let it
+`SELECT`, `INSERT`, `UPDATE`, and `DELETE` `family_actor`. The
+caste cut drops that write. `gameweb` selects `caste` and
+`worker_slot` and does not write them. `gamed_comm` may `SELECT`
 `agent`, `player_profile`, `family` (including `key_hash`), and
 `family_actor`, and may `SELECT` `agent_id`, `spawn_location`,
 `agent_name`, `created_at`, and `updated_at` on `agent_profile`.
 `gamed_sim` gains no new table. `gamed_agent` selects `id`,
-`agent_name`, and `config_name` on `agent`, `id` and `family_name`
-on `family`, and `id`, `family_id`, and `caste` on `family_actor`.
+`agent_name`, and `config_name` on `agent`, and `id` and
+`family_name` on `family`. The running grant also selects `id`,
+`family_id`, and `caste` on `family_actor`. The caste cut
+replaces that select with `INSERT`, `UPDATE`, `DELETE`, and
+`SELECT` on `caste` and `worker_slot`.
 Those selects omit `key_hash`. It inserts `agent_log`
 (`sim_tick`, `generation`, `event_kind`, `agent_id`, `action`,
 `command`, `target`, `comment`, `outcome`). It selects
