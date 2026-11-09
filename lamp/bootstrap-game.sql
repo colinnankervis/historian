@@ -172,6 +172,8 @@ CREATE TABLE IF NOT EXISTS agent_log (
   agent_version BIGINT UNSIGNED NULL DEFAULT NULL,
   event_kind VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   agent_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  caste_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  family_id BIGINT UNSIGNED NULL DEFAULT NULL,
   action VARCHAR(32) NOT NULL,
   command SMALLINT UNSIGNED NULL DEFAULT NULL,
   target VARCHAR(32) NULL DEFAULT NULL,
@@ -222,28 +224,35 @@ CREATE TABLE IF NOT EXISTS family (
   )
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS family_actor (
+-- caste_type matches a GM name. A hyphen is allowed. The old
+-- family_actor caste check did not allow one.
+CREATE TABLE IF NOT EXISTS caste (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   family_id BIGINT UNSIGNED NOT NULL,
-  actor_base BIGINT UNSIGNED NOT NULL,
-  actor_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  caste VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  singleton TINYINT(1) NOT NULL DEFAULT 0,
+  caste_type VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  ordinal INT UNSIGNED NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY family_actor_caste (family_id, caste),
-  UNIQUE KEY family_actor_name (family_id, actor_name),
-  CONSTRAINT family_actor_base CHECK (actor_base >= 1),
-  CONSTRAINT family_actor_singleton CHECK (singleton IN (0, 1)),
-  CONSTRAINT family_actor_name_shape CHECK (
-    actor_name REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'
+  UNIQUE KEY caste_ordinal (family_id, caste_type, ordinal),
+  CONSTRAINT caste_type_shape CHECK (
+    caste_type REGEXP '^[A-Za-z][A-Za-z0-9_-]{0,31}$'
   ),
-  CONSTRAINT family_actor_caste_shape CHECK (
-    caste REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'
-  ),
-  CONSTRAINT family_actor_family FOREIGN KEY (family_id) REFERENCES family (id)
+  CONSTRAINT caste_family FOREIGN KEY (family_id) REFERENCES family (id)
     ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS worker_slot (
+  worker_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  slot TINYINT UNSIGNED NOT NULL,
+  kind TINYINT UNSIGNED NULL,
+  agent_id BIGINT UNSIGNED NULL,
+  caste_id BIGINT UNSIGNED NULL,
+  script VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (worker_name, slot),
+  CONSTRAINT worker_slot_slot CHECK (slot <= 7)
 ) ENGINE=InnoDB;
 
 -- communication_log is created before agent and family, so these

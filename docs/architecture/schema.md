@@ -205,7 +205,7 @@ That cut adds `caste` and `worker_slot`, specified in agent
 `phase2b-worker-demux.md`. `caste` is one row per loaded family
 army: `id`, `family_id`, `caste_type`, `ordinal`. `worker_slot`
 is the host grid, including empty slots, and records which agent
-or caste occupies each slot and the roster cap. The agenthost is
+or caste occupies each slot. The agenthost is
 the only writer. `gameweb` may select both for a later card.
 Unit bodies are not rows in either table.
 
