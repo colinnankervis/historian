@@ -253,10 +253,10 @@ The log row sets `family_id` and leaves `user_id` and `agent_id`
 null.
 
 The daemon refuses a second concurrent login of the same family
-key. The decided rule is the opposite for type 3 and is recorded
-in protocol `phase2a-family-protocol.md`: many connections may
-present one family key, and `caste_id` selects among them. Type 2
-keeps a single live login. This section is the current match.
+key and loads `family_actor` into that one connection. The caste
+cut reverses the refusal: one connection per loaded caste, no
+`ENTER`, and `family_actor` removed. Type 2 keeps a single live
+login. This section is the current match.
 
 A player login, after the existing key and membership checks, reads
 `player_profile`. No row yields an empty HELLO name and an empty

@@ -101,11 +101,15 @@ The same pane creates and deletes a family. The opcodes are
 `config_name`. Success shows `id`, `family_name`, and `created_at`.
 It does not show `key_hash` or a key path. A game master edits
 `agent_profile` (`agent_name`, `spawn_location`) and a family's
-`spawn_location`, and adds, saves, or removes `family_actor` rows.
+`spawn_location`. The running pane also adds, saves, or removes
+`family_actor` rows. The caste cut removes that editor. Loaded
+castes are written by the agenthost. A later card may select
+`caste` and `worker_slot`.
 Application administrators still create users and send the
 key-generation opcodes. Profile rows are PHP, not opcodes.
-`family_actor.actor_base` is at least 1. One caste per family,
-and at most 16. A duplicate caste or actor name is refused.
+On the running pane, `family_actor.actor_base` is at least 1,
+one caste string per family, and at most 16. A duplicate caste
+or actor name is refused. That editor leaves with the table.
 
 The Players pane, for each member of a game the viewer masters,
 edits `player_profile.display_name` and `spawn_location`. An empty
