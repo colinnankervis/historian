@@ -63,7 +63,7 @@ BEGIN
       SET host_name = '%';
     END IF;
     SET n = 0;
-    WHILE n < 35 DO
+    WHILE n < 30 DO
       SET n = n + 1;
       SET @hg_sql = CASE n
         WHEN 1 THEN CONCAT(
@@ -122,53 +122,38 @@ BEGIN
           p_database, '`.agent_profile TO ''gamed_comm''@''', host_name, '''')
         WHEN 19 THEN CONCAT(
           'GRANT SELECT ON `', p_database,
-          '`.family TO ''gamed_comm''@''', host_name, '''')
-        WHEN 20 THEN CONCAT(
-          'GRANT SELECT ON `', p_database,
           '`.caste TO ''gameweb''@''', host_name, '''')
-        WHEN 21 THEN CONCAT(
+        WHEN 20 THEN CONCAT(
           'GRANT SELECT, INSERT, UPDATE (user_id, spawn_location, display_name, created_at, updated_at) ON `',
           p_database, '`.player_profile TO ''gameweb''@''', host_name, '''')
-        WHEN 22 THEN CONCAT(
+        WHEN 21 THEN CONCAT(
           'GRANT SELECT (agent_id, spawn_location, agent_name, created_at, updated_at) ON `',
           p_database, '`.agent_profile TO ''gameweb''@''', host_name, '''')
-        WHEN 23 THEN CONCAT(
+        WHEN 22 THEN CONCAT(
           'GRANT INSERT, UPDATE (agent_id, spawn_location, agent_name) ON `',
           p_database, '`.agent_profile TO ''gameweb''@''', host_name, '''')
-        WHEN 24 THEN CONCAT(
-          'GRANT SELECT (id, family_name, spawn_location, created_at, updated_at) ON `',
-          p_database, '`.family TO ''gameweb''@''', host_name, '''')
-        WHEN 25 THEN CONCAT(
-          'GRANT UPDATE (spawn_location) ON `', p_database,
-          '`.family TO ''gameweb''@''', host_name, '''')
-        WHEN 26 THEN CONCAT(
+        WHEN 23 THEN CONCAT(
           'GRANT SELECT ON `', p_database,
           '`.worker_slot TO ''gameweb''@''', host_name, '''')
-        WHEN 27 THEN CONCAT(
-          'GRANT SELECT, INSERT, DELETE ON `', p_database,
-          '`.family TO ''gamed_provision''@''', host_name, '''')
-        WHEN 28 THEN CONCAT(
+        WHEN 24 THEN CONCAT(
           'GRANT SELECT, INSERT, DELETE ON `', p_database,
           '`.agent_profile TO ''gamed_provision''@''', host_name, '''')
-        WHEN 29 THEN CONCAT(
+        WHEN 25 THEN CONCAT(
           'GRANT INSERT ON `', p_database,
           '`.simulation_trace TO ''gamed_sim''@''', host_name, '''')
-        WHEN 30 THEN CONCAT(
+        WHEN 26 THEN CONCAT(
           'GRANT SELECT (id, agent_name, config_name) ON `', p_database,
           '`.agent TO ''gamed_agent''@''', host_name, '''')
-        WHEN 31 THEN CONCAT(
-          'GRANT SELECT (id, family_name) ON `', p_database,
-          '`.family TO ''gamed_agent''@''', host_name, '''')
-        WHEN 32 THEN CONCAT(
+        WHEN 27 THEN CONCAT(
           'GRANT SELECT, INSERT, UPDATE, DELETE ON `', p_database,
           '`.caste TO ''gamed_agent''@''', host_name, '''')
-        WHEN 33 THEN CONCAT(
+        WHEN 28 THEN CONCAT(
           'GRANT INSERT ON `', p_database,
           '`.agent_log TO ''gamed_agent''@''', host_name, '''')
-        WHEN 34 THEN CONCAT(
+        WHEN 29 THEN CONCAT(
           'GRANT SELECT ON `', p_database,
           '`.simulation_trace TO ''gameweb''@''', host_name, '''')
-        WHEN 35 THEN CONCAT(
+        WHEN 30 THEN CONCAT(
           'GRANT SELECT, INSERT, UPDATE, DELETE ON `', p_database,
           '`.worker_slot TO ''gamed_agent''@''', host_name, '''')
       END;

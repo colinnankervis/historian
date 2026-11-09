@@ -53,8 +53,9 @@ message and close the socket. The wait is a poll of the catalog
 row, not a hold on that connection. Pending is not success.
 
 Start, stop, and restart wait up to thirty seconds. Create and
-delete wait up to sixty seconds. Create-agent, delete-agent,
-create-family, and delete-family wait up to thirty seconds. Every control frame carries
+delete wait up to sixty seconds. Create-agent and delete-agent
+wait up to thirty seconds. `create-family` and `delete-family`
+are gone. Every control frame carries
 `actor_user_id`, the signed-in `core.users` id. PHP reads the
 catalog row until `opcode` is NULL or the clock runs out. Start
 and stop are a spawn or a signal. Create and delete do DDL.
@@ -93,23 +94,16 @@ return the raw key. PHP does not write under `/home/gamed`. The
 master writes `<agent_name>.key` on the game host. It writes
 that file while the game has a published port. Stop leaves a
 port that was already stored. A game whose port is still empty
-clears the opcode, and the page reports that the agent or
-family was not recorded.
+clears the opcode, and the page reports that the agent was not
+recorded.
 
-The same pane creates and deletes a family. The opcodes are
-`create-family` and `delete-family`. The family name goes in
-`config_name`. Success shows `id`, `family_name`, and `created_at`.
-It does not show `key_hash` or a key path. A game master edits
-`agent_profile` (`agent_name`, `spawn_location`) and a family's
-`spawn_location`. The running pane also adds, saves, or removes
-`family_actor` rows. The caste cut removes that editor. Loaded
-castes are written by the agenthost. A later card may select
-`caste` and `worker_slot`.
+`create-agent` and `delete-agent` are the only owner opcodes.
+A game master edits `agent_profile` (`agent_name`,
+`spawn_location`). Loaded castes are written by the agenthost.
+A later card may select `caste` and `worker_slot`. There is no
+`family` table and no `family_actor`.
 Application administrators still create users and send the
 key-generation opcodes. Profile rows are PHP, not opcodes.
-On the running pane, `family_actor.actor_base` is at least 1,
-one caste string per family, and at most 16. A duplicate caste
-or actor name is refused. That editor leaves with the table.
 
 The Players pane, for each member of a game the viewer masters,
 edits `player_profile.display_name` and `spawn_location`. An empty

@@ -9,7 +9,6 @@
 -- is game_alpha. core.grant_game_accounts applies them to the catalog
 -- database_name. The master skips every GRANT line.
 -- The agent select is id, agent_name, and config_name. It omits
--- key_hash. The family select is id and family_name. It omits
 -- key_hash. caste and worker_slot are the host grid. The account
 -- inserts, updates, and deletes both, and inserts agent_log.
 
@@ -19,8 +18,6 @@ CREATE USER IF NOT EXISTS 'gamed_agent'@'localhost' IDENTIFIED BY 'replace-me';
 -- core.grant_game_accounts applies that list to @localhost and @'%'.
 GRANT SELECT (id, agent_name, config_name) ON game_alpha.agent TO 'gamed_agent'@'localhost';
 GRANT SELECT (id, agent_name, config_name) ON game_alpha.agent TO 'gamed_agent'@'%';
-GRANT SELECT (id, family_name) ON game_alpha.family TO 'gamed_agent'@'localhost';
-GRANT SELECT (id, family_name) ON game_alpha.family TO 'gamed_agent'@'%';
 GRANT SELECT, INSERT, UPDATE, DELETE ON game_alpha.caste TO 'gamed_agent'@'localhost';
 GRANT SELECT, INSERT, UPDATE, DELETE ON game_alpha.caste TO 'gamed_agent'@'%';
 GRANT SELECT, INSERT, UPDATE, DELETE ON game_alpha.worker_slot TO 'gamed_agent'@'localhost';

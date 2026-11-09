@@ -142,18 +142,16 @@ delete `active_player`, and may not write catalog state, port,
 opcode, or heartbeat. It may select `id`, `agent_name`,
 `config_name`, and `created_at` on `agent`. That select omits
 `key_hash`. `gameweb` may read and write `player_profile`, select
-`caste` and `worker_slot`, read `agent_profile`, and update a family's
-`spawn_location`. It cannot select `family.key_hash` or
-`agent.key_hash`. `gamed_comm` reads `active_player` and deletes that
+`caste` and `worker_slot`, and read `agent_profile`. It cannot select
+`agent.key_hash`. There is no `family` table. `gamed_comm` reads `active_player` and deletes that
 row on disconnect. It may `SELECT` `agent`, `player_profile`,
-`family`, and the display columns of
+and the display columns of
 `agent_profile`. It inserts
-`communication_log`, including `agent_id` and `family_id`. `SELECT` on `core.membership` for `gamed_comm`
+`communication_log`, including `agent_id`. There is no `family_id`. `SELECT` on `core.membership` for `gamed_comm`
 is granted by `lamp/grant-provision.sql`. `gamed_sim` may
 insert `simulation_log` and `simulation_trace`. Its password is in `/etc/gamed/sim.cnf`.
 `lamp/grant-sim.sql` is the sample list and is not run. `gamed_agent`
-selects `id`, `agent_name`, and `config_name` on `agent`, `id` and
-`family_name` on `family`, and has `SELECT`, `INSERT`, `UPDATE`,
+selects `id`, `agent_name`, and `config_name` on `agent`, and has `SELECT`, `INSERT`, `UPDATE`,
 and `DELETE` on `caste` and `worker_slot`. Those selects omit
 `key_hash`. It inserts `agent_log`.
 It selects `database_name`, `game_name`, and
@@ -227,33 +225,25 @@ the key line. The worker's C layer reads the file, connects to
 that host and port, decodes the 32 bytes, and sends `LGN1` type
 `PROTO_LOGIN_AGENT` (2). The communication daemon hashes those
 bytes and matches `agent`, not `active_player`. It skips expiry.
-On success it claims a session, queues ENTER, and sends HELLO,
-snapshot, and actions the same way it does for a player. HELLO
-uses `PROTO_ACCOUNT_AGENT` and account id
+On success it claims a session and sends HELLO. A script login
+does not `ENTER`. HELLO uses `PROTO_ACCOUNT_AGENT` and account id
 `PROTO_AGENT_ACTOR_BASE` plus `agent.id`. `expires_unix` is 0.
-Disconnect does not delete the agent row. After the hash matches,
-the logging thread reads `agent_profile`. A missing profile uses
-`agent.agent_name` and an empty spawn. The HELLO name is that
-display name. `expires_unix` stays 0.
+`PROTO_LOGIN_AGENT_FAMILY` is deleted. A type 3 frame is refused.
+`PROTO_ACCOUNT_FAMILY` is deleted. Nothing issues `1<<30` plus an
+id. Disconnect does not delete the agent row. The log row sets
+`agent_id` and leaves `user_id` null. There is no `family_id`.
+After the hash matches, the logging thread reads `agent_profile`.
+A missing profile uses `agent.agent_name` and an empty spawn. The
+HELLO name is that display name. `expires_unix` stays 0.
 
-Family login
-------------
-
-A family does not join through Apache. Create-family uses the same
-key file path as an agent, named for `family_name`, with the same
-three lines. The worker's C layer sends `LGN1` type
-`PROTO_LOGIN_AGENT_FAMILY` (3). The logging
-thread matches `family.key_hash`. It skips expiry and membership.
-The roster starts empty. `family_actor` is not read. HELLO uses
-`PROTO_ACCOUNT_FAMILY`, account id `PROTO_FAMILY_ACTOR_BASE` plus
-`family.id`, `expires_unix` 0, and `family_name` as the display
-name. A type 3 login does not `ENTER`. Disconnect does not delete
-the family row. The log row sets `family_id` and leaves `user_id`
-and `agent_id` null.
-
-A second type-3 login of the same family key is accepted, one
-connection per loaded caste. Type 2 keeps a single live login.
-System-frame widths stay TBD. This section is the current match.
+A second socket of the same agent key is accepted, one connection
+per loaded caste. Sockets of that key share the account.
+`close_account` still shuts only the first matching `user_id`.
+The roster starts empty. There is no `family` table and no
+`family_actor`. Nothing in this cut spawns a body. Frame widths
+stay TBD. This cut does not send `caste.id` after `LGN1`. Script
+login does not `ENTER` and does not write
+`proto_comp_identity.family_id`.
 
 A player login, after the existing key and membership checks, reads
 `player_profile`. No row yields an empty HELLO name and an empty

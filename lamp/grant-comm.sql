@@ -24,7 +24,5 @@ GRANT SELECT ON game_alpha.player_profile TO 'gamed_comm'@'localhost';
 GRANT SELECT ON game_alpha.player_profile TO 'gamed_comm'@'%';
 GRANT SELECT (agent_id, spawn_location, agent_name, created_at, updated_at) ON game_alpha.agent_profile TO 'gamed_comm'@'localhost';
 GRANT SELECT (agent_id, spawn_location, agent_name, created_at, updated_at) ON game_alpha.agent_profile TO 'gamed_comm'@'%';
-GRANT SELECT ON game_alpha.family TO 'gamed_comm'@'localhost';
-GRANT SELECT ON game_alpha.family TO 'gamed_comm'@'%';
 GRANT INSERT ON game_alpha.communication_log TO 'gamed_comm'@'localhost';
 GRANT INSERT ON game_alpha.communication_log TO 'gamed_comm'@'%';

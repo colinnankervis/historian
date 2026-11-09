@@ -13,8 +13,8 @@
 -- key_hash is SHA-256 of the 32 raw key bytes, 64 lowercase hex
 -- characters, no salt. The raw key is not stored.
 -- player_profile is login-time display name and spawn. It is not
--- live population. agent_profile has no key_hash. family.key_hash
--- is the family authenticator.
+-- live population. agent_profile has no key_hash. agent.key_hash
+-- is the agent authenticator.
 
 CREATE DATABASE IF NOT EXISTS game_alpha
   CHARACTER SET utf8mb4
@@ -91,12 +91,10 @@ CREATE TABLE IF NOT EXISTS communication_log (
   event_kind VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   user_id BIGINT UNSIGNED NULL DEFAULT NULL,
   agent_id BIGINT UNSIGNED NULL DEFAULT NULL,
-  family_id BIGINT UNSIGNED NULL DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY communication_log_user (user_id),
   KEY communication_log_agent (agent_id),
-  KEY communication_log_family (family_id),
   CONSTRAINT communication_log_kind CHECK (event_kind IN ('request', 'connection', 'disconnection', 'denial', 'disconnect_client', 'disconnect_idle', 'disconnect_expiry', 'disconnect_second_login', 'disconnect_error', 'disconnect_kick')),
   CONSTRAINT communication_log_user FOREIGN KEY (user_id) REFERENCES core.users (id)
 ) ENGINE=InnoDB;
@@ -173,7 +171,6 @@ CREATE TABLE IF NOT EXISTS agent_log (
   event_kind VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   agent_id BIGINT UNSIGNED NULL DEFAULT NULL,
   caste_id BIGINT UNSIGNED NULL DEFAULT NULL,
-  family_id BIGINT UNSIGNED NULL DEFAULT NULL,
   action VARCHAR(32) NOT NULL,
   command SMALLINT UNSIGNED NULL DEFAULT NULL,
   target VARCHAR(32) NULL DEFAULT NULL,
@@ -209,44 +206,26 @@ CREATE TABLE IF NOT EXISTS agent_profile (
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS family (
-  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  family_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  key_hash VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  spawn_location VARCHAR(64) NULL DEFAULT NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY family_name (family_name),
-  UNIQUE KEY family_key (key_hash),
-  CONSTRAINT family_name_shape CHECK (
-    family_name REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'
-  )
-) ENGINE=InnoDB;
-
--- caste_type matches a GM name. A hyphen is allowed. The old
--- family_actor caste check did not allow one.
+-- caste_type matches a GM name. A hyphen is allowed.
 CREATE TABLE IF NOT EXISTS caste (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  family_id BIGINT UNSIGNED NOT NULL,
+  agent_id BIGINT UNSIGNED NOT NULL,
   caste_type VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   ordinal INT UNSIGNED NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY caste_ordinal (family_id, caste_type, ordinal),
+  UNIQUE KEY caste_ordinal (agent_id, caste_type, ordinal),
   CONSTRAINT caste_type_shape CHECK (
     caste_type REGEXP '^[A-Za-z][A-Za-z0-9_-]{0,31}$'
   ),
-  CONSTRAINT caste_family FOREIGN KEY (family_id) REFERENCES family (id)
+  CONSTRAINT caste_agent FOREIGN KEY (agent_id) REFERENCES agent (id)
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS worker_slot (
   worker_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   slot TINYINT UNSIGNED NOT NULL,
-  kind TINYINT UNSIGNED NULL,
-  agent_id BIGINT UNSIGNED NULL,
   caste_id BIGINT UNSIGNED NULL,
   script VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -255,17 +234,12 @@ CREATE TABLE IF NOT EXISTS worker_slot (
   CONSTRAINT worker_slot_slot CHECK (slot <= 7)
 ) ENGINE=InnoDB;
 
--- communication_log is created before agent and family, so these
--- foreign keys follow. Drop first so a second run of this file can
--- add them again.
+-- communication_log is created before agent, so this foreign key
+-- follows. Drop first so a second run of this file can add it again.
 ALTER TABLE communication_log DROP CONSTRAINT IF EXISTS communication_log_agent;
 ALTER TABLE communication_log
   ADD CONSTRAINT communication_log_agent
   FOREIGN KEY (agent_id) REFERENCES agent (id) ON DELETE SET NULL;
-ALTER TABLE communication_log DROP CONSTRAINT IF EXISTS communication_log_family;
-ALTER TABLE communication_log
-  ADD CONSTRAINT communication_log_family
-  FOREIGN KEY (family_id) REFERENCES family (id) ON DELETE SET NULL;
 
 -- Board and messages. This tail is the privilege list for these tables.
 -- core.grant_game_accounts applies the same privileges. The master
