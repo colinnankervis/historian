@@ -30,8 +30,7 @@ GRANT UPDATE (state, host_id, published_port, game_heartbeat, opcode,
 -- the host heartbeat about once a minute.
 -- Role check for control opcodes. application_admin is the five
 -- pair opcodes and start-agent, stop-agent, and restart-agent.
--- membership master is create-agent, delete-agent, create-family,
--- and delete-family.
+-- membership master is create-agent and delete-agent.
 -- The admin check is a DEFINER function. A column SELECT on core.users
 -- makes MariaDB refuse REFERENCES when this account creates a game
 -- table whose foreign key points at users. Global REFERENCES does not

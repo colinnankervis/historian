@@ -72,17 +72,15 @@ MySQL is read at login and is not in the game loop.
 
 In-game board and private messages.
 
-Communication log. Event kind, an optional user id, an optional
-agent id, and an optional family id. The kinds are `request`,
+Communication log. Event kind, an optional user id, and an optional
+agent id. There is no `family_id`. The kinds are `request`,
 `connection`, `disconnection`, `denial`, `disconnect_client`,
 `disconnect_idle`, `disconnect_expiry`, `disconnect_second_login`,
 `disconnect_error`, and `disconnect_kick`. A denial before a match
-has no user id, no agent id, and no family id. An agent event
-stores `agent.id` and leaves `user_id` and `family_id` null. A
-family event stores `family.id` and leaves `user_id` and `agent_id`
-null. Neither id is a `core.users` id. Deleting the agent sets
-`agent_id` null. Deleting the family sets `family_id` null. The
-foreign keys are added after `agent` and `family` exist. A denial
+has no user id and no agent id. An agent event
+stores `agent.id` and leaves `user_id` null. That id is not a
+`core.users` id. Deleting the agent sets `agent_id` null. The
+foreign key is added after `agent` exists. A denial
 row has no key and no hash.
 
 Simulation log. The simulation account inserts it. The high-level
@@ -117,7 +115,7 @@ same seed and the same command log match when ordered by
 
 Agent log. The agent account inserts it. Columns are `sim_tick`,
 `generation`, `world_version`, `agent_version`, `event_kind`,
-optional `agent_id`, `action`, optional `command`, optional
+optional `agent_id`, optional `caste_id`, `action`, optional `command`, optional
 `target`, optional `target_kind`, optional `comment`, `outcome`,
 and `created_at`. `event_kind` is `host`,
 `worker`, `think`, or `log_drop`. `command` is the small return
@@ -127,8 +125,9 @@ that object (`10` deer, `11` meat, `20` hall, `30` body) and is
 null when the target is not an entity in the published view. A
 host row and a worker row leave it null. `comment` is the remark.
 `agent_id` references `agent(id)` and is
-set null when that agent row is deleted. A host row leaves
-`agent_id` null and stores `sim_tick` 0 and `generation` 0.
+set null when that agent row is deleted. `agent_log` has
+`agent_id` and `caste_id` and no `family_id`. A host row leaves
+`agent_id` and `caste_id` null and stores `sim_tick` 0 and `generation` 0.
 `generation` is the published view generation. `world_version`
 and `agent_version` are the counters from that view. A host row
 leaves both null.
@@ -158,7 +157,7 @@ that port is set. The directory is mode 0700.
 PHP does not write that path and does not receive the key. A later options file may be `<agent_name>.conf`.
 This cut does not create one. Create-agent refuses when
 `<agent_name>.key` is already present, including a file left from
-an earlier row, or when `family.family_name` already has the name.
+an earlier row. Key files stay `<name>.key`.
 stderr is `catalog <id> agent name taken`. The opcode is cleared
 and no row is inserted. The master records that refusal in
 `core.operator_audit` as action `create-agent`, outcome
@@ -177,37 +176,27 @@ still matches `agent.key_hash`. Changing the display name does not
 rename the key file. The master inserts the row. PHP may update
 the display name and the spawn.
 
-Family. One row per family in that game: `family_name`, `key_hash`,
-and an optional `spawn_location` (the home base). `key_hash` is the
-same 64 lowercase hex form as `agent.key_hash`. The raw key is not
-stored. The master writes
-`/home/gamed/<config_name>/agent/<family_name>.key`, mode 0400,
-the same three-line file. PHP does not write that path and
-does not receive the key. PHP may update `spawn_location` and may
-not update `family_name` or `key_hash`. The HELLO name is
-`family_name`. Create-family and delete-family are `agent_opcode`
-values. They do not change catalog state or `agent_state`. The
-same role rule as create-agent applies. A name may not collide with `agent.agent_name` or an
-existing `<family_name>.key`, including a file left from an earlier
-row. stderr is `catalog <id> family name taken`. The opcode is
-cleared and no row is inserted. The master records that refusal
-as action `create-family`, outcome `name-taken`, actor the host
-id. Another create refusal uses outcome `refused`. PHP records
-outcome `ok` only after the family row is visible.
+There is no `family` table and no `family_actor`. There is no
+migration script. The operator cleans the live database.
+`create-family` and `delete-family` are gone. Wire values 8 and 9
+stay unused. `create-agent` and `delete-agent` are the only owner
+opcodes. Start-agent, stop-agent, and restart-agent stay 10, 11,
+and 12.
 
-Family actor. The running bootstrap still creates `family_actor`:
-one row per caste template, `actor_base` at least 1, unique on
-`(family_id, caste)` and `(family_id, actor_name)`, at most 16
-rows loaded at type 3 login. The caste cut removes that table.
-Nothing reads it at login.
-
-That cut adds `caste` and `worker_slot`, specified in agent
-`phase2b-worker-demux.md`. `caste` is one row per loaded family
-army: `id`, `family_id`, `caste_type`, `ordinal`. `worker_slot`
-is the host grid, including empty slots, and records which agent
-or caste occupies each slot. The agenthost is
-the only writer. `gameweb` may select both for a later card.
-Unit bodies are not rows in either table.
+`caste` and `worker_slot` are specified in agent
+`phase2b-worker-demux.md`. A caste is one loaded script of an
+agent. `caste.agent_id` references `agent(id)` ON DELETE CASCADE.
+The unique key is `(agent_id, caste_type, ordinal)`. `ordinal` is
+one more than the maximum ordinal still stored for that agent and
+`caste_type`. How many castes is how many times `load` runs.
+There is no `many` column and no one-caste enforcement. `caste.id`
+is the routing id. The worker slot is a reusable grid cell and is
+not that id. `agent.id` and `caste.id` can numerically collide,
+and that collision does not select a socket. `worker_slot` has no
+`kind`, no `agent_id`, no `roster_mode`, and no `id`. An occupied
+row is `caste_id` plus `script`. The agenthost is the only writer.
+`gameweb` may select both for a later card. Unit bodies are not
+rows in either table.
 
 Privileges
 ----------
@@ -223,10 +212,10 @@ calls `core.grant_game_accounts` after the tables exist, and
 `core.remove_game_row` after it has dropped the database. It
 clears `opcode` when the pair row is finished, and `agent_opcode`
 when the plane-host row is finished. A successful delete
-removes the row instead. Create-agent, delete-agent, create-family, and delete-family clear
+removes the row instead. Create-agent and delete-agent clear
 `agent_opcode` and leave `state` and `agent_state` as they were. The provisioning account
-may `SELECT`, `INSERT`, and `DELETE` that game's `agent` table,
-`family` table, and `agent_profile` table.
+may `SELECT`, `INSERT`, and `DELETE` that game's `agent` table
+and `agent_profile` table. There is no `family` table.
 It calls `core.user_is_application_admin` for the admin check.
 That function is `SQL SECURITY DEFINER`. The account has `EXECUTE`
 on it and no `SELECT` on `core.users`. A column `SELECT` on
@@ -239,24 +228,18 @@ creates a game table whose foreign key points at `users`. It may
 `gameweb` may `SELECT`, `INSERT`, and `UPDATE` `player_profile`
 (`user_id`, `spawn_location`, `display_name`, `created_at`,
 `updated_at`). It may `SELECT` `agent_profile` and `INSERT` or
-`UPDATE` `agent_id`, `spawn_location`, and `agent_name`. It may
-`SELECT` `id`, `family_name`, `spawn_location`, `created_at`, and
-`updated_at` on `family`, and `UPDATE` only `spawn_location`.
-That select omits `key_hash`. The running grants still let it
-`SELECT`, `INSERT`, `UPDATE`, and `DELETE` `family_actor`. The
-caste cut drops that write. `gameweb` selects `caste` and
+`UPDATE` `agent_id`, `spawn_location`, and `agent_name`.
+`gameweb` selects `caste` and
 `worker_slot` and does not write them. `gamed_comm` may `SELECT`
-`agent`, `player_profile`, `family` (including `key_hash`), and
-`family_actor`, and may `SELECT` `agent_id`, `spawn_location`,
+`agent` and `player_profile`, and may `SELECT` `agent_id`, `spawn_location`,
 `agent_name`, `created_at`, and `updated_at` on `agent_profile`.
+It does not read a `family` table or `family_actor`.
 `gamed_sim` gains no new table. `gamed_agent` selects `id`,
-`agent_name`, and `config_name` on `agent`, and `id` and
-`family_name` on `family`. The running grant also selects `id`,
-`family_id`, and `caste` on `family_actor`. The caste cut
-replaces that select with `INSERT`, `UPDATE`, `DELETE`, and
+`agent_name`, and `config_name` on `agent`. It has
+`INSERT`, `UPDATE`, `DELETE`, and
 `SELECT` on `caste` and `worker_slot`.
 Those selects omit `key_hash`. It inserts `agent_log`
-(`sim_tick`, `generation`, `event_kind`, `agent_id`, `action`,
+(`sim_tick`, `generation`, `event_kind`, `agent_id`, `caste_id`, `action`,
 `command`, `target`, `comment`, `outcome`). It selects
 `database_name`, `game_name`, and `config_name` on
 `core.catalog`. The master inserts `core.operator_audit`

@@ -85,7 +85,6 @@ CREATE TABLE catalog (
   CONSTRAINT catalog_agent_opcode_known CHECK (
     agent_opcode IS NULL OR agent_opcode IN (
       'create-agent', 'delete-agent',
-      'create-family', 'delete-family',
       'start-agent', 'stop-agent', 'restart-agent'
     )
   ),
