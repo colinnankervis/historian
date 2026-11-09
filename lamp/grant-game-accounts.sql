@@ -63,7 +63,7 @@ BEGIN
       SET host_name = '%';
     END IF;
     SET n = 0;
-    WHILE n < 34 DO
+    WHILE n < 35 DO
       SET n = n + 1;
       SET @hg_sql = CASE n
         WHEN 1 THEN CONCAT(
@@ -125,7 +125,7 @@ BEGIN
           '`.family TO ''gamed_comm''@''', host_name, '''')
         WHEN 20 THEN CONCAT(
           'GRANT SELECT ON `', p_database,
-          '`.family_actor TO ''gamed_comm''@''', host_name, '''')
+          '`.caste TO ''gameweb''@''', host_name, '''')
         WHEN 21 THEN CONCAT(
           'GRANT SELECT, INSERT, UPDATE (user_id, spawn_location, display_name, created_at, updated_at) ON `',
           p_database, '`.player_profile TO ''gameweb''@''', host_name, '''')
@@ -142,8 +142,8 @@ BEGIN
           'GRANT UPDATE (spawn_location) ON `', p_database,
           '`.family TO ''gameweb''@''', host_name, '''')
         WHEN 26 THEN CONCAT(
-          'GRANT SELECT, INSERT, UPDATE, DELETE ON `', p_database,
-          '`.family_actor TO ''gameweb''@''', host_name, '''')
+          'GRANT SELECT ON `', p_database,
+          '`.worker_slot TO ''gameweb''@''', host_name, '''')
         WHEN 27 THEN CONCAT(
           'GRANT SELECT, INSERT, DELETE ON `', p_database,
           '`.family TO ''gamed_provision''@''', host_name, '''')
@@ -160,14 +160,17 @@ BEGIN
           'GRANT SELECT (id, family_name) ON `', p_database,
           '`.family TO ''gamed_agent''@''', host_name, '''')
         WHEN 32 THEN CONCAT(
-          'GRANT SELECT (id, family_id, caste) ON `', p_database,
-          '`.family_actor TO ''gamed_agent''@''', host_name, '''')
+          'GRANT SELECT, INSERT, UPDATE, DELETE ON `', p_database,
+          '`.caste TO ''gamed_agent''@''', host_name, '''')
         WHEN 33 THEN CONCAT(
           'GRANT INSERT ON `', p_database,
           '`.agent_log TO ''gamed_agent''@''', host_name, '''')
         WHEN 34 THEN CONCAT(
           'GRANT SELECT ON `', p_database,
           '`.simulation_trace TO ''gameweb''@''', host_name, '''')
+        WHEN 35 THEN CONCAT(
+          'GRANT SELECT, INSERT, UPDATE, DELETE ON `', p_database,
+          '`.worker_slot TO ''gamed_agent''@''', host_name, '''')
       END;
       PREPARE hg_grant FROM @hg_sql;
       EXECUTE hg_grant;

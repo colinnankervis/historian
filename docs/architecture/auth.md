@@ -141,20 +141,21 @@ Players pane, and the communication daemon do not grant.
 delete `active_player`, and may not write catalog state, port,
 opcode, or heartbeat. It may select `id`, `agent_name`,
 `config_name`, and `created_at` on `agent`. That select omits
-`key_hash`. `gameweb` may read and write `player_profile` and
-`family_actor`, read `agent_profile`, and update a family's
+`key_hash`. `gameweb` may read and write `player_profile`, select
+`caste` and `worker_slot`, read `agent_profile`, and update a family's
 `spawn_location`. It cannot select `family.key_hash` or
 `agent.key_hash`. `gamed_comm` reads `active_player` and deletes that
 row on disconnect. It may `SELECT` `agent`, `player_profile`,
-`family`, and `family_actor`, and the display columns of
+`family`, and the display columns of
 `agent_profile`. It inserts
 `communication_log`, including `agent_id` and `family_id`. `SELECT` on `core.membership` for `gamed_comm`
 is granted by `lamp/grant-provision.sql`. `gamed_sim` may
 insert `simulation_log` and `simulation_trace`. Its password is in `/etc/gamed/sim.cnf`.
 `lamp/grant-sim.sql` is the sample list and is not run. `gamed_agent`
 selects `id`, `agent_name`, and `config_name` on `agent`, `id` and
-`family_name` on `family`, and `id`, `family_id`, and `caste` on
-`family_actor`. Those selects omit `key_hash`. It inserts `agent_log`.
+`family_name` on `family`, and has `SELECT`, `INSERT`, `UPDATE`,
+and `DELETE` on `caste` and `worker_slot`. Those selects omit
+`key_hash`. It inserts `agent_log`.
 It selects `database_name`, `game_name`, and
 `config_name` on `core.catalog`. The plane host does not insert
 `core.operator_audit`. Its password is in
@@ -243,20 +244,16 @@ key file path as an agent, named for `family_name`, with the same
 three lines. The worker's C layer sends `LGN1` type
 `PROTO_LOGIN_AGENT_FAMILY` (3). The logging
 thread matches `family.key_hash`. It skips expiry and membership.
-It loads `family` and at most 16 `family_actor` rows into that
-connection. More than 16 denies the login. The roster is not a
-control-region field and is not spawned. HELLO uses
+The roster starts empty. `family_actor` is not read. HELLO uses
 `PROTO_ACCOUNT_FAMILY`, account id `PROTO_FAMILY_ACTOR_BASE` plus
 `family.id`, `expires_unix` 0, and `family_name` as the display
-name. One ENTER follows. Disconnect does not delete the family row.
-The log row sets `family_id` and leaves `user_id` and `agent_id`
-null.
+name. A type 3 login does not `ENTER`. Disconnect does not delete
+the family row. The log row sets `family_id` and leaves `user_id`
+and `agent_id` null.
 
-The daemon refuses a second concurrent login of the same family
-key and loads `family_actor` into that one connection. The caste
-cut reverses the refusal: one connection per loaded caste, no
-`ENTER`, and `family_actor` removed. Type 2 keeps a single live
-login. This section is the current match.
+A second type-3 login of the same family key is accepted, one
+connection per loaded caste. Type 2 keeps a single live login.
+System-frame widths stay TBD. This section is the current match.
 
 A player login, after the existing key and membership checks, reads
 `player_profile`. No row yields an empty HELLO name and an empty
