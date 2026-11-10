@@ -240,10 +240,10 @@ A second socket of the same agent key is accepted, one connection
 per loaded caste. Sockets of that key share the account.
 `close_account` still shuts only the first matching `user_id`.
 The roster starts empty. There is no `family` table and no
-`family_actor`. Nothing in this cut spawns a body. Frame widths
-stay TBD. This cut does not send `caste.id` after `LGN1`. Script
-login does not `ENTER` and does not write
-`proto_comp_identity.family_id`.
+`family_actor`. Login does not spawn a body. After HELLO the
+worker sends `caste.id` as type 15 (8 bytes). Birth and death are
+type 16 (24 bytes). Script login does not `ENTER` and does not
+write `proto_comp_identity.family_id`.
 
 A player login, after the existing key and membership checks, reads
 `player_profile`. No row yields an empty HELLO name and an empty
