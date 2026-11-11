@@ -63,7 +63,7 @@ BEGIN
       SET host_name = '%';
     END IF;
     SET n = 0;
-    WHILE n < 30 DO
+    WHILE n < 32 DO
       SET n = n + 1;
       SET @hg_sql = CASE n
         WHEN 1 THEN CONCAT(
@@ -156,6 +156,12 @@ BEGIN
         WHEN 30 THEN CONCAT(
           'GRANT SELECT, INSERT, UPDATE, DELETE ON `', p_database,
           '`.worker_slot TO ''gamed_agent''@''', host_name, '''')
+        WHEN 31 THEN CONCAT(
+          'GRANT SELECT (id, agent_id) ON `', p_database,
+          '`.caste TO ''gamed_comm''@''', host_name, '''')
+        WHEN 32 THEN CONCAT(
+          'GRANT SELECT (worker_name, slot, caste_id, script) ON `', p_database,
+          '`.worker_slot TO ''gamed_comm''@''', host_name, '''')
       END;
       PREPARE hg_grant FROM @hg_sql;
       EXECUTE hg_grant;
