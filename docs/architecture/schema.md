@@ -186,7 +186,19 @@ and 12.
 `caste` and `worker_slot` are specified in agent
 `phase2b-worker-demux.md`. A caste is one loaded script of an
 agent. `caste.agent_id` references `agent(id)` ON DELETE CASCADE.
-The unique key is `(agent_id, caste_type, ordinal)`. `ordinal` is
+The unique key is `(agent_id, caste_type, ordinal)`. `display_name`
+is `VARCHAR(64)` ascii, generated stored as
+`CONCAT(caste_type, '-', ordinal)`. The agenthost reads it and
+does not write it. A reattach does not rewrite it. There is no
+migration script. A live table gains the column with:
+
+```sql
+ALTER TABLE caste
+  ADD COLUMN display_name VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin
+    GENERATED ALWAYS AS (CONCAT(caste_type, '-', ordinal)) STORED;
+```
+
+`ordinal` is
 one more than the maximum ordinal still stored for that agent and
 `caste_type`. How many castes is how many times `load` runs.
 There is no `many` column and no one-caste enforcement. `caste.id`
