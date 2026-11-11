@@ -146,7 +146,9 @@ opcode, or heartbeat. It may select `id`, `agent_name`,
 `agent.key_hash`. There is no `family` table. `gamed_comm` reads `active_player` and deletes that
 row on disconnect. It may `SELECT` `agent`, `player_profile`,
 and the display columns of
-`agent_profile`. It inserts
+`agent_profile`. Registration reads `id` and `agent_id` on `caste`,
+and `worker_name`, `slot`, `caste_id`, and `script` on `worker_slot`.
+It does not write either table. It inserts
 `communication_log`, including `agent_id`. There is no `family_id`. `SELECT` on `core.membership` for `gamed_comm`
 is granted by `lamp/grant-provision.sql`. `gamed_sim` may
 insert `simulation_log` and `simulation_trace`. Its password is in `/etc/gamed/sim.cnf`.

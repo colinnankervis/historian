@@ -245,7 +245,9 @@ creates a game table whose foreign key points at `users`. It may
 `worker_slot` and does not write them. `gamed_comm` may `SELECT`
 `agent` and `player_profile`, and may `SELECT` `agent_id`, `spawn_location`,
 `agent_name`, `created_at`, and `updated_at` on `agent_profile`.
-It does not read a `family` table or `family_actor`.
+Registration reads `id` and `agent_id` on `caste`, and `worker_name`,
+`slot`, `caste_id`, and `script` on `worker_slot`. It does not write
+either table. It does not read a `family` table or `family_actor`.
 `gamed_sim` gains no new table. `gamed_agent` selects `id`,
 `agent_name`, and `config_name` on `agent`. It has
 `INSERT`, `UPDATE`, `DELETE`, and

@@ -33,7 +33,9 @@ The master daemon connects as a provisioning account. That account
 runs DDL, heartbeats, and endpoint updates. Communication,
 simulation, and agent accounts are narrower: their logs, and the
 reads their job needs. `gamed_comm` reads `active_player`, deletes
-that row on disconnect, and inserts `communication_log`. `gamed_sim` inserts `simulation_log` and `simulation_trace`.
+that row on disconnect, inserts `communication_log`, and reads
+`id` and `agent_id` on `caste` plus `worker_name`, `slot`,
+`caste_id`, and `script` on `worker_slot`. `gamed_sim` inserts `simulation_log` and `simulation_trace`.
 The simulation password is in `/etc/gamed/sim.cnf`. `gamed_agent`
 inserts `agent_log` and reads the script selector. The password
 is in `/etc/gamed/agent.cnf`. The master inserts
