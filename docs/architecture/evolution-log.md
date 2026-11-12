@@ -1,6 +1,6 @@
 # Evolution log requirements
 
-The historian’s purpose is to generate an event log that carries sufficient information for the agent evolution task to extract depersonalized facts (culture) and fitness samples (genome). This note records what the agent log and simulation log must contain so that a family’s or nation’s culture and species can be perpetuated outside any single game instance.
+The historian’s purpose is to generate an event log that carries sufficient information for the agent evolution task to extract depersonalized facts (culture) and fitness samples (genome). This note records what the agent log and simulation log must contain so that a caste’s culture and species can be perpetuated outside any single game instance. There is no family.
 
 Companion to agent `docs/architecture/evolution.md` and `docs/architecture/context.md`.
 
@@ -15,7 +15,6 @@ Companion to agent `docs/architecture/evolution.md` and `docs/architecture/conte
 In addition to the existing columns (`sim_tick`, `generation`, `event_kind`, `agent_id`, `action`, `command`, `target`, `target_kind`, `comment`, `outcome`, `world_version`, `agent_version`), the evolution task benefits from:
 
 - caste / genome id (or actor_base) when known,
-- family_id,
 - a short causal tag or enabling-event reference when the ruleset can supply one,
 - whether the action was under order-pressure, culture-bias, or free choice,
 - success/failure relative to the active intention or order,
@@ -27,9 +26,9 @@ These can be nullable columns or a structured comment. The logger thread still n
 
 The simulation log should record, at minimum:
 
-- entity birth and death (entity_id, actor_id if assigned, family_id, caste_id / genome id, location, sim_tick, world_version),
+- entity birth and death (entity_id, actor_id if assigned, caste_id / genome id, location, sim_tick, world_version),
 - notable world changes (terrain, inventory visible to others, hall creation or destruction),
-- order issuance and resolution (order id, compulsion level, target family or caste, outcome),
+- order issuance and resolution (order id, compulsion level, target caste, outcome),
 - first-contact or tech-unlock events that make a new belief key legal,
 - any fitness-relevant counters the ruleset already tracks (resources delivered, damage dealt/received, time-in-role).
 
