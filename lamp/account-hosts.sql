@@ -60,6 +60,7 @@ CALL tmp_clone_tcp('gamed_provision');
 CALL tmp_clone_tcp('gamed_comm');
 CALL tmp_clone_tcp('gamed_sim');
 CALL tmp_clone_tcp('gamed_agent');
+CALL tmp_clone_tcp('gamed_message');
 CALL tmp_clone_tcp('gameweb');
 DROP PROCEDURE tmp_clone_tcp;
 

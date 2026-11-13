@@ -99,15 +99,16 @@ recorded.
 
 `create-agent` and `delete-agent` are the only owner opcodes.
 A game master edits `agent_profile` (`agent_name`,
-`spawn_location`). Loaded castes are written by the agenthost.
+`belief_map`). Loaded castes are written by the agenthost.
 A later card may select `caste` and `worker_slot`. There is no
 `family` table and no `family_actor`.
 Application administrators still create users and send the
 key-generation opcodes. Profile rows are PHP, not opcodes.
 
 The Players pane, for each member of a game the viewer masters,
-edits `player_profile.display_name` and `spawn_location`. An empty
-field stores NULL. The username is shown and is not an input.
+edits `player_profile.display_name` and `belief_map`. An empty
+display name stores NULL. The Belief Map control writes 0 or 1.
+The username is shown and is not an input.
 
 Logs
 ----

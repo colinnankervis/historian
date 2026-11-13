@@ -12,9 +12,10 @@
 -- The board and message tables match core. Identity stays in core.users.
 -- key_hash is SHA-256 of the 32 raw key bytes, 64 lowercase hex
 -- characters, no salt. The raw key is not stored.
--- player_profile is login-time display name and spawn. It is not
--- live population. agent_profile has no key_hash. agent.key_hash
--- is the agent authenticator.
+-- player_profile is the login-time display name and the belief-map
+-- flag. It is not live population. agent_profile has no key_hash.
+-- agent.key_hash is the agent authenticator. belief_map 0 is the
+-- viewport. team and team_member are created empty.
 
 CREATE DATABASE IF NOT EXISTS game_alpha
   CHARACTER SET utf8mb4
@@ -38,8 +39,8 @@ CREATE TABLE IF NOT EXISTS active_player (
 
 CREATE TABLE IF NOT EXISTS player_profile (
   user_id BIGINT UNSIGNED NOT NULL,
-  spawn_location VARCHAR(64) NULL DEFAULT NULL,
   display_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+  belief_map TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (user_id),
@@ -47,6 +48,7 @@ CREATE TABLE IF NOT EXISTS player_profile (
     display_name IS NULL
     OR display_name REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'
   ),
+  CONSTRAINT player_profile_belief_map CHECK (belief_map IN (0, 1)),
   CONSTRAINT player_profile_user FOREIGN KEY (user_id) REFERENCES core.users (id)
 ) ENGINE=InnoDB;
 
@@ -194,14 +196,15 @@ CREATE TABLE IF NOT EXISTS agent_log (
 
 CREATE TABLE IF NOT EXISTS agent_profile (
   agent_id BIGINT UNSIGNED NOT NULL,
-  spawn_location VARCHAR(64) NULL DEFAULT NULL,
   agent_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  belief_map TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (agent_id),
   CONSTRAINT agent_profile_name_shape CHECK (
     agent_name REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'
   ),
+  CONSTRAINT agent_profile_belief_map CHECK (belief_map IN (0, 1)),
   CONSTRAINT agent_profile_agent FOREIGN KEY (agent_id) REFERENCES agent (id)
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
@@ -236,6 +239,25 @@ CREATE TABLE IF NOT EXISTS worker_slot (
   CONSTRAINT worker_slot_slot CHECK (slot <= 7)
 ) ENGINE=InnoDB;
 
+-- login_type 1 is a player (core.users.id). 2 is an agent (agent.id).
+-- login_id has no foreign key. The two targets are different tables.
+CREATE TABLE IF NOT EXISTS team (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(64) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS team_member (
+  team_id BIGINT UNSIGNED NOT NULL,
+  login_type TINYINT NOT NULL,
+  login_id BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (team_id, login_type, login_id),
+  CONSTRAINT team_member_type CHECK (login_type IN (1, 2)),
+  CONSTRAINT team_member_team FOREIGN KEY (team_id) REFERENCES team (id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- communication_log is created before agent, so this foreign key
 -- follows. Drop first so a second run of this file can add it again.
 ALTER TABLE communication_log DROP CONSTRAINT IF EXISTS communication_log_agent;
@@ -252,3 +274,15 @@ GRANT SELECT, INSERT ON game_alpha.board_post TO 'gameweb'@'localhost';
 GRANT SELECT, INSERT ON game_alpha.board_post TO 'gameweb'@'%';
 GRANT SELECT, INSERT, DELETE ON game_alpha.message TO 'gameweb'@'localhost';
 GRANT SELECT, INSERT, DELETE ON game_alpha.message TO 'gameweb'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON game_alpha.team TO 'gameweb'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON game_alpha.team TO 'gameweb'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON game_alpha.team_member TO 'gameweb'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON game_alpha.team_member TO 'gameweb'@'%';
+GRANT SELECT ON game_alpha.team TO 'gamed_comm'@'localhost';
+GRANT SELECT ON game_alpha.team TO 'gamed_comm'@'%';
+GRANT SELECT ON game_alpha.team_member TO 'gamed_comm'@'localhost';
+GRANT SELECT ON game_alpha.team_member TO 'gamed_comm'@'%';
+GRANT SELECT ON game_alpha.team TO 'gamed_message'@'localhost';
+GRANT SELECT ON game_alpha.team TO 'gamed_message'@'%';
+GRANT SELECT ON game_alpha.team_member TO 'gamed_message'@'localhost';
+GRANT SELECT ON game_alpha.team_member TO 'gamed_message'@'%';

@@ -161,8 +161,12 @@ It selects `database_name`, `game_name`, and
 `core.operator_audit`. Its password is in
 `/etc/gamed/agent.cnf`. `lamp/grant-agent.sql` is the sample list
 and is not run. The core lines are in `lamp/grant-provision.sql`.
-Each of `gameweb`, `gamed_provision`, `gamed_comm`, `gamed_sim`, and
-`gamed_agent` also
+`gamed_message` selects `team` and `team_member`. It does not
+write them. Its password is in `/etc/gamed/message.cnf`. The sample
+is `message/config/etc-gamed/message.cnf`. Nothing reads it yet.
+`lamp/grant-message.sql` is the sample list and is not run.
+Each of `gameweb`, `gamed_provision`, `gamed_comm`, `gamed_sim`,
+`gamed_agent`, and `gamed_message` also
 exists at `@%`. `@localhost` is the socket and `@%` is TCP.
 `lamp/account-hosts.sql` copies the password and grants
 `gamed_provision` its schema privileges on both rows.
@@ -174,7 +178,7 @@ at both hosts.
 
 The privilege lists stay in `lamp/grant-gameweb-active.sql`,
 `lamp/grant-gameweb-logs.sql`, `lamp/grant-comm.sql`,
-`lamp/grant-sim.sql`, `lamp/grant-agent.sql`, and the `GRANT` tail of
+`lamp/grant-sim.sql`, `lamp/grant-agent.sql`, `lamp/grant-message.sql`, and the `GRANT` tail of
 `lamp/bootstrap-game.sql`. Their sample database
 name is `game_alpha`. `core.grant_game_accounts` applies them. The
 procedure takes the catalog `database_name`. `gamed_provision` has
@@ -234,9 +238,10 @@ does not `ENTER`. HELLO uses `PROTO_ACCOUNT_AGENT` and account id
 `PROTO_ACCOUNT_FAMILY` is deleted. Nothing issues `1<<30` plus an
 id. Disconnect does not delete the agent row. The log row sets
 `agent_id` and leaves `user_id` null. There is no `family_id`.
-After the hash matches, the logging thread reads `agent_profile`.
-A missing profile uses `agent.agent_name` and an empty spawn. The
-HELLO name is that display name. `expires_unix` stays 0.
+After the hash matches, the logging thread reads `agent_profile`
+for `agent_name`. A missing profile uses `agent.agent_name`. The
+HELLO name is that display name. `spawn_len` stays 0.
+`expires_unix` stays 0.
 
 A second socket of the same agent key is accepted, one connection
 per loaded caste. Sockets of that key share the account.
@@ -248,9 +253,11 @@ type 16 (24 bytes). Script login does not `ENTER` and does not
 write `proto_comp_identity.family_id`.
 
 A player login, after the existing key and membership checks, reads
-`player_profile`. No row yields an empty HELLO name and an empty
-spawn. The client then keeps the username it typed. MySQL is not
-read again for that session.
+`player_profile` for `display_name`. No row yields an empty HELLO
+name. `spawn_len` stays 0, and the simulation uses its first
+enterable cell. The client then keeps the username it typed.
+MySQL is not read again for that session. The belief-map flag is
+not read on this cut.
 
 This file is the handoff. It does not define the view protocol, and
 it does not define control opcodes. Those live in the protocol
