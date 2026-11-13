@@ -4,9 +4,9 @@
 
 `spawn_location` is gone from `player_profile` and from `agent_profile`.
 
-`belief_map` is `TINYINT(1) NOT NULL DEFAULT 0` on both, with a check that allows 0 or 1. Clear is the viewport only. Set is the local belief map. A game master, or an application admin, writes it on the same profile form as the display name. The page connects as `gameweb`. Communication may select the column. This cut does not read it, so a set flag still follows the viewport path.
+`belief_map` is `TINYINT(1) NOT NULL DEFAULT 0` on both, with a check that allows 0 or 1. Clear is the viewport only. Set is the local belief map. A game master, or an application admin, writes it on the same profile form as the display name. The page connects as `gameweb`. Communication reads the column at login. A set flag allocates that login's belief map. A clear flag stays on the viewport path.
 
-`team` and `team_member` are created empty. `login_type` 1 is a player (`core.users.id`). `login_type` 2 is an agent (`agent.id`). A membership query is not made. `gameweb` may select, insert, update, and delete both tables. `gamed_comm` and `gamed_message` may select them. `gamed_message` does not write them.
+`team` and `team_member` are created empty. `login_type` 1 is a player (`core.users.id`). `login_type` 2 is an agent (`agent.id`). Communication selects membership at login and discards the row. This phase does not publish or receive. `gameweb` may select, insert, update, and delete both tables. `gamed_comm` and `gamed_message` may select them. `gamed_message` does not write them.
 
 An existing game does not gain the column or the tables from `CREATE TABLE IF NOT EXISTS`. The operator changes `game_alpha` in `lamp/phase2-belief-map.sql` and runs it once. That file does not mark a catalog row ready. The commented call is how the new grants are applied after `lamp/grant-game-accounts.sql` is sourced and after `gamed_message` exists:
 
