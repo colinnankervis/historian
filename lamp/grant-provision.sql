@@ -89,16 +89,16 @@ GRANT SELECT (user_id, catalog_id, member_role)
 GRANT SELECT ON core.hosts TO 'gamed_provision'@'localhost';
 GRANT SELECT ON core.hosts TO 'gamed_provision'@'%';
 GRANT INSERT (host_id, display_name, address, control_port,
-  pair_supervise, agent_supervise, heartbeat)
+  core_daemons_supervise, agent_supervise, heartbeat)
   ON core.hosts TO 'gamed_provision'@'localhost';
 GRANT INSERT (host_id, display_name, address, control_port,
-  pair_supervise, agent_supervise, heartbeat)
+  core_daemons_supervise, agent_supervise, heartbeat)
   ON core.hosts TO 'gamed_provision'@'%';
 GRANT UPDATE (display_name, address, control_port,
-  pair_supervise, agent_supervise, heartbeat)
+  core_daemons_supervise, agent_supervise, heartbeat)
   ON core.hosts TO 'gamed_provision'@'localhost';
 GRANT UPDATE (display_name, address, control_port,
-  pair_supervise, agent_supervise, heartbeat)
+  core_daemons_supervise, agent_supervise, heartbeat)
   ON core.hosts TO 'gamed_provision'@'%';
 
 -- A game config that omits ruleset_name or root_store_location is stopped

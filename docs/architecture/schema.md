@@ -33,15 +33,17 @@ name. The daemon adds host id, published port, and a game heartbeat
 after it binds the listener. The port comes from the topology range.
 `agent_host_id`, `agent_state`, and `agent_opcode` are the plane
 host on that game. `agent_state` is `stopped`, `ready`, or `failed`.
-`ready` means the plane-host pid is alive. `opcode` is the pair
+`ready` means the plane-host pid is alive. `opcode` is the core_daemons
 request. `agent_opcode` is the plane-host request. No path. No
 typed address. No ruleset.
 
 Host directory. One row per master daemon: host id, display name,
-address, control port, `pair_supervise`, `agent_supervise`, and
+address, control port, `core_daemons_supervise`, `agent_supervise`, and
 heartbeat. `address` is the bind address. The control listener
-uses that address and `control_port`. Written only by the daemon
-that registered it.
+uses that address and `control_port`. `core_daemons_supervise` is 1
+when that daemon's role is `core_daemons=yes`: it runs simulation,
+communication, and message together.
+Written only by the daemon that registered it.
 
 Lobby board and private messages. Same table shape as the in-game
 board, in this database, not a scope column.
@@ -180,13 +182,12 @@ display name does not rename the key file. The master inserts the
 row. PHP may update the display name and the flag.
 
 `team` and `team_member` are created empty. `team` is `id`,
-`name VARCHAR(64)`, and `created_at`. `team_member` is
+`name VARCHAR(64)` with `UNIQUE KEY team_name (name)`, and `created_at`. `team_member` is
 `(team_id, login_type, login_id)`. `login_type` 1 is a player
 (`core.users.id`). `login_type` 2 is an agent (`agent.id`).
 `login_id` has no foreign key. `team_id` references `team(id)`
-and deletes the members with the team. An existing game gains
-these tables from `lamp/phase2-belief-map.sql`. That file is not
-part of a clean install.
+and deletes the members with the team. `UNIQUE (login_type, login_id)`
+keeps a login on one team.
 
 There is no `family` table and no `family_actor`. There is no
 family migration. The operator cleans the live database.
@@ -234,7 +235,7 @@ an endpoint.
 The master daemon account does DDL and those status writes. It
 calls `core.grant_game_accounts` after the tables exist, and
 `core.remove_game_row` after it has dropped the database. It
-clears `opcode` when the pair row is finished, and `agent_opcode`
+clears `opcode` when the core_daemons request is finished, and `agent_opcode`
 when the plane-host row is finished. A successful delete
 removes the row instead. Create-agent and delete-agent clear
 `agent_opcode` and leave `state` and `agent_state` as they were. The provisioning account

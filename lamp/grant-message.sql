@@ -6,7 +6,7 @@
 -- is game_alpha. core.grant_game_accounts applies them to the catalog
 -- database_name. The master skips every GRANT line.
 -- gamed_message selects team and team_member. It does not write them.
--- Nothing reads the credential yet.
+-- It inserts message_log. The message process reads /etc/gamed/message.cnf.
 
 CREATE USER IF NOT EXISTS 'gamed_message'@'localhost' IDENTIFIED BY 'replace-me';
 
@@ -14,3 +14,5 @@ GRANT SELECT ON game_alpha.team TO 'gamed_message'@'localhost';
 GRANT SELECT ON game_alpha.team TO 'gamed_message'@'%';
 GRANT SELECT ON game_alpha.team_member TO 'gamed_message'@'localhost';
 GRANT SELECT ON game_alpha.team_member TO 'gamed_message'@'%';
+GRANT INSERT ON game_alpha.message_log TO 'gamed_message'@'localhost';
+GRANT INSERT ON game_alpha.message_log TO 'gamed_message'@'%';

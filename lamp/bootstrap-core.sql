@@ -8,7 +8,7 @@
 -- Game master is the membership role master. A player in a game is member.
 -- Application admin is users.application_admin, not a membership role.
 -- host_id stays empty until a daemon binds the listener.
--- opcode is the pair request waiting on that daemon.
+-- opcode is the core_daemons request waiting on that daemon.
 -- agent_opcode is the plane-host request. agent_state is that pid.
 -- The architecture note calls teardown destroy. The panel stores delete.
 -- gameweb may set opcode and agent_opcode. It may not advance state
@@ -37,13 +37,13 @@ CREATE TABLE hosts (
   display_name VARCHAR(64) NOT NULL,
   address VARCHAR(255) NOT NULL,
   control_port SMALLINT UNSIGNED NOT NULL,
-  pair_supervise TINYINT(1) NOT NULL DEFAULT 0,
+  core_daemons_supervise TINYINT(1) NOT NULL DEFAULT 0,
   agent_supervise TINYINT(1) NOT NULL DEFAULT 0,
   heartbeat TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (host_id),
   CONSTRAINT hosts_host_id_shape CHECK (host_id REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'),
   CONSTRAINT hosts_control_port_range CHECK (control_port BETWEEN 1 AND 65535),
-  CONSTRAINT hosts_pair_supervise_flag CHECK (pair_supervise IN (0, 1)),
+  CONSTRAINT hosts_core_daemons_supervise_flag CHECK (core_daemons_supervise IN (0, 1)),
   CONSTRAINT hosts_agent_supervise_flag CHECK (agent_supervise IN (0, 1))
 ) ENGINE=InnoDB;
 
