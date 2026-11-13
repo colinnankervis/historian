@@ -100,7 +100,7 @@ recorded.
 `create-agent` and `delete-agent` are the only owner opcodes.
 A game master edits `agent_profile` (`agent_name`,
 `belief_map`). Loaded castes are written by the agenthost.
-A later card may select `caste` and `worker_slot`. There is no
+The Logs pane lists the host grid and the occupied placements. There is no
 `family` table and no `family_actor`.
 Application administrators still create users and send the
 key-generation opcodes. Profile rows are PHP, not opcodes.
@@ -115,11 +115,20 @@ Logs
 
 The Logs item on the rail is for an application admin. The pane
 shows `operator_audit` in a scroller. Below it, a game selector
-fills a bento of that game's active players, agent log,
-communication log, and simulation log, each in a scroller. The
-active-player list does not include the key hash. `gameweb`
-selects these rows and does not write the log tables. The per-game
-select is the privilege list in `lamp/grant-gameweb-logs.sql`.
+fills a bento of that game's active players, agent host, active
+agents, agent log, communication log, and simulation log, each in a
+scroller. The active-player list does not include the key hash. The
+agent-host card sits between active players and active agents. Its slots table is every
+`worker_slot` row, empty cells included. Its castes table is every
+`caste` row. A placed caste shows its worker and slot. An unplaced
+caste leaves those blank. The active-agents card is the occupied
+`worker_slot` grid joined to `caste` and `agent`. It shows the agent
+name, the caste display name, the script, the worker, and the slot.
+Empty grid rows are omitted. It is not a second presence table, and
+it does not read `communication_log`. `gameweb`
+selects these rows and does not write the log tables. The log
+selects are the privilege list in `lamp/grant-gameweb-logs.sql`.
+`caste` and `worker_slot` are selected by the same procedure.
 `core.grant_game_accounts` applies it. `gamed_provision` has
 `EXECUTE` on that procedure and no `GRANT OPTION`. Each card
 runs its `SELECT` on that request. An empty table is the text
