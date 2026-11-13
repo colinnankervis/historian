@@ -67,8 +67,8 @@ Player profile. One row per `user_id` when a game master has set
 a display name or turned the belief map on. `display_name` is
 `VARCHAR(32)` `ascii_bin` and may be null. `belief_map` is
 `TINYINT(1) NOT NULL DEFAULT 0`, and the check allows 0 or 1.
-Clear is the viewport. Set is the local belief map. This cut does
-not read the flag. A missing row is a successful login with an
+Clear is the viewport. Set is the local belief map. Communication
+reads the flag at login. A missing row is a successful login with an
 empty HELLO name, and the flag is clear. The simulation does not
 write this table. MySQL is read at login and is not in the game loop.
 
