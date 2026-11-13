@@ -15,6 +15,7 @@
 -- the whole table. generation is the world generation counter
 -- at the moment the event is stamped. world_version stays the
 -- world counter.
+-- message_log is the message process fan-out log. gameweb selects it.
 -- game_alpha is the sample name. This file is the privilege list.
 -- core.grant_game_accounts applies it to the catalog database_name.
 -- gamed_provision has EXECUTE on that procedure and no GRANT OPTION.
@@ -36,3 +37,5 @@ GRANT SELECT ON game_alpha.simulation_log TO 'gameweb'@'localhost';
 GRANT SELECT ON game_alpha.simulation_log TO 'gameweb'@'%';
 GRANT SELECT ON game_alpha.simulation_trace TO 'gameweb'@'localhost';
 GRANT SELECT ON game_alpha.simulation_trace TO 'gameweb'@'%';
+GRANT SELECT ON game_alpha.message_log TO 'gameweb'@'localhost';
+GRANT SELECT ON game_alpha.message_log TO 'gameweb'@'%';

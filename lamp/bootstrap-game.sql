@@ -245,7 +245,8 @@ CREATE TABLE IF NOT EXISTS team (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(64) NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id)
+  PRIMARY KEY (id),
+  UNIQUE KEY team_name (name)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS team_member (
@@ -253,9 +254,25 @@ CREATE TABLE IF NOT EXISTS team_member (
   login_type TINYINT NOT NULL,
   login_id BIGINT UNSIGNED NOT NULL,
   PRIMARY KEY (team_id, login_type, login_id),
+  UNIQUE KEY team_member_login (login_type, login_id),
   CONSTRAINT team_member_type CHECK (login_type IN (1, 2)),
   CONSTRAINT team_member_team FOREIGN KEY (team_id) REFERENCES team (id)
     ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- One row per message-process lifecycle or fan-out. Not one row per cell.
+-- team_id has no foreign key. A deleted team leaves the log row.
+CREATE TABLE IF NOT EXISTS message_log (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  event_kind VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  team_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  detail VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY message_log_team (team_id),
+  CONSTRAINT message_log_kind CHECK (
+    event_kind IN ('start', 'stop', 'reload', 'forward', 'drop')
+  )
 ) ENGINE=InnoDB;
 
 -- communication_log is created before agent, so this foreign key
@@ -286,3 +303,7 @@ GRANT SELECT ON game_alpha.team TO 'gamed_message'@'localhost';
 GRANT SELECT ON game_alpha.team TO 'gamed_message'@'%';
 GRANT SELECT ON game_alpha.team_member TO 'gamed_message'@'localhost';
 GRANT SELECT ON game_alpha.team_member TO 'gamed_message'@'%';
+GRANT INSERT ON game_alpha.message_log TO 'gamed_message'@'localhost';
+GRANT INSERT ON game_alpha.message_log TO 'gamed_message'@'%';
+GRANT SELECT ON game_alpha.message_log TO 'gameweb'@'localhost';
+GRANT SELECT ON game_alpha.message_log TO 'gameweb'@'%';

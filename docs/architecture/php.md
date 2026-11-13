@@ -97,7 +97,15 @@ port that was already stored. A game whose port is still empty
 clears the opcode, and the page reports that the agent was not
 recorded.
 
-`create-agent` and `delete-agent` are the only owner opcodes.
+`create-agent` and `delete-agent` may be sent by a game master
+of that game. `reload-teams` may also be sent by that master
+or by an application admin. It is a catalog opcode, not an
+agent opcode. The Teams pane (`teams.php`) creates and deletes
+teams and subscribes a player or an agent, at most one team
+per login. After a saved change it tries `reload-teams` when
+the game is ready and `opcode` is NULL. If that frame is not
+sent, the team change stays. The message process re-reads on
+SIGHUP.
 A game master edits `agent_profile` (`agent_name`,
 `belief_map`). Loaded castes are written by the agenthost.
 The Logs pane lists the host grid and the occupied placements. There is no
@@ -116,8 +124,11 @@ Logs
 The Logs item on the rail is for an application admin. The pane
 shows `operator_audit` in a scroller. Below it, a game selector
 fills a bento of that game's active players, agent host, active
-agents, agent log, communication log, and simulation log, each in a
-scroller. The active-player list does not include the key hash. The
+agents, communication log, agent log, message log, and simulation
+log, each in a scroller. The message log sits after the agent log
+and before the simulation log. Its columns are When, Kind, Team,
+and Detail. A failed select says `This log is not available.`
+The active-player list does not include the key hash. The
 agent-host card sits between active players and active agents. Its slots table is every
 `worker_slot` row, empty cells included. Its castes table is every
 `caste` row. A placed caste shows its worker and slot. An unplaced
