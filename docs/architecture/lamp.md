@@ -38,10 +38,13 @@ that row on disconnect, inserts `communication_log`, and reads
 `caste_id`, and `script` on `worker_slot`. `gamed_sim` inserts `simulation_log` and `simulation_trace`.
 The simulation password is in `/etc/gamed/sim.cnf`. `gamed_agent`
 inserts `agent_log` and reads the script selector. The password
-is in `/etc/gamed/agent.cnf`. The master inserts
+is in `/etc/gamed/agent.cnf`. `gamed_message` selects `team` and
+`team_member`. The sample is `message/config/etc-gamed/message.cnf`
+and the installed file is `/etc/gamed/message.cnf`. Nothing reads
+it yet. The master inserts
 `core.operator_audit` through `gamed_provision`.
 
-Each of `gameweb`, `gamed_provision`, `gamed_comm`, `gamed_sim`, and `gamed_agent`
+Each of `gameweb`, `gamed_provision`, `gamed_comm`, `gamed_sim`, `gamed_agent`, and `gamed_message`
 is two rows with the same password and the same privileges.
 `@localhost` is the Unix socket. `@%` is TCP from any client
 address. `lamp/account-hosts.sql` copies the socket password onto

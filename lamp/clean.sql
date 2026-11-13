@@ -1,4 +1,4 @@
--- Clean the lab databases and the five application accounts.
+-- Clean the lab databases and the six application accounts.
 -- Run as the operator, through the socket, with the master stopped.
 --
 -- REVOKE ALL PRIVILEGES, GRANT OPTION removes every privilege from
@@ -9,7 +9,7 @@
 -- A missing account row is error 1269 and is skipped.
 --
 -- Game databases are dropped before core. A game table references
--- core.users. The five accounts are not dropped and their passwords
+-- core.users. The six accounts are not dropped and their passwords
 -- are not changed. /home/gamed is not touched. A database name that
 -- is not a letter followed by letters, digits, and underscore stops
 -- the script and is left in place.
@@ -41,6 +41,8 @@ BEGIN
   REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'gamed_sim'@'%';
   REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'gamed_agent'@'localhost';
   REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'gamed_agent'@'%';
+  REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'gamed_message'@'localhost';
+  REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'gamed_message'@'%';
 
   REPEAT
     SET v_name = NULL;

@@ -24,8 +24,10 @@ the listener address. The panel's path is `MASTER_CONF` in
 `0400`. PHP cannot read it. The communication daemon reads
 `/etc/gamed/comm.cnf`. The simulation daemon reads
 `/etc/gamed/sim.cnf`. The plane host and the worker read
-`/etc/gamed/agent.cnf`.
-All three are mode `0400`. `gamed_sim` inserts
+`/etc/gamed/agent.cnf`. The message sample is
+`message/config/etc-gamed/message.cnf`, installed as
+`/etc/gamed/message.cnf`. Nothing reads that file yet.
+All four are mode `0400`. `gamed_sim` inserts
 `simulation_log` and `simulation_trace`. `gamed_agent` inserts
 `agent_log`. The master inserts `core.operator_audit` through
 `gamed_provision`.

@@ -151,18 +151,30 @@ agent.cnf
     lamp/grant-provision.sql applies the core lines.
     core.grant_game_accounts applies the game lines.
 
+message.cnf
+    Mode 0400. MariaDB option file for gamed_message. Nothing reads
+    it yet. The sample is message/config/etc-gamed/message.cnf.
+    The installed file is /etc/gamed/message.cnf. The lab file has
+    [client], host=localhost, the socket, user=gamed_message, and
+    the password. An IP in host uses the same user at @'%'.
+    The account selects team and team_member. It does not write
+    them. core.grant_game_accounts applies those selects per game
+    database. lamp/grant-message.sql is the sample list and is
+    not run.
+
 
 Accounts, once
 --------------
 
-Create the five accounts at @localhost before the first bootstrap,
+Create the six accounts at @localhost before the first bootstrap,
 with the passwords that are already in the cnf files. Do not pass
 those passwords on the command line. A clean does not drop these
 accounts and does not change their passwords.
 
-lamp/grant-comm.sql, lamp/grant-sim.sql, and lamp/grant-agent.sql
-still say IDENTIFIED BY 'replace-me' and grant on the sample
-database game_alpha. Do not run them. They are the privilege lists.
+lamp/grant-comm.sql, lamp/grant-sim.sql, lamp/grant-agent.sql, and
+lamp/grant-message.sql still say IDENTIFIED BY 'replace-me' and
+grant on the sample database game_alpha. Do not run them. They are
+the privilege lists.
 core.grant_game_accounts applies the game lines. The membership
 select for gamed_comm, and the catalog
 select for gamed_agent, are in lamp/grant-provision.sql.
@@ -181,7 +193,8 @@ From the historian directory, as the operator:
     mysql --protocol=socket < lamp/clean.sql
 
 This strips every privilege from gamed_provision, gameweb,
-gamed_comm, gamed_sim, and gamed_agent, at @localhost and at @'%'.
+gamed_comm, gamed_sim, gamed_agent, and gamed_message, at
+@localhost and at @'%'. A missing account is skipped.
 It then
 drops every database except mysql, information_schema,
 performance_schema, and sys. Game databases go before core,
@@ -315,7 +328,7 @@ web host.
 
 host1, the panel
     gameweb.cnf and master.conf. No gamed.cnf, comm.cnf,
-    sim.cnf, agent.cnf, or control.key. The pages read the control secret
+    sim.cnf, agent.cnf, message.cnf, or control.key. The pages read the control secret
     from the [control] section of gameweb.cnf.
 
     master.conf is the same file the master reads on host3.
@@ -360,17 +373,17 @@ host2, the database
     matches that address.
 
 host3, the game host
-    master.conf, gamed.cnf, comm.cnf, sim.cnf, agent.cnf, and
-    control.key.
+    master.conf, gamed.cnf, comm.cnf, sim.cnf, agent.cnf,
+    message.cnf, and control.key. Nothing reads message.cnf yet.
     master.conf is readable by the account that runs the master.
     bind_address is host3. php_peer is host1.
     credential_file is /etc/gamed/gamed.cnf. game_root,
     control_port, and the game-port range stay. The database
-    address is the host line in the three cnf files.
+    address is the host line in comm.cnf, sim.cnf, and agent.cnf.
 
     Each cnf is mode 0400, with host set to host2's lab address
     and no socket line. The users are gamed_provision,
-    gamed_comm, gamed_sim, and gamed_agent. The master, the
+    gamed_comm, gamed_sim, gamed_agent, and gamed_message. The master, the
     communication child, the simulation child, and the plane host pass
     that file to the client library and connect from there.
 
