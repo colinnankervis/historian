@@ -7,9 +7,9 @@
 -- The compare is:
 --   SELECT * FROM simulation_trace ORDER BY sim_tick, id;
 
-SELECT id, sim_tick, generation, world_version, event_kind, actor_id, target_id,
-       target_kind, action_id, entity_id, old_value, new_value, detail, log_rank,
-       created_at
+SELECT id, sim_tick, generation, world_version, event_kind, actor_id, caste_id,
+       action, action_id, target, target_id, target_kind, entity_id, entity_kind,
+       x, y, old_value, new_value, detail, outcome, log_rank, created_at
   INTO OUTFILE '/var/lib/mysql-files/simulation_trace.tsv'
   FIELDS TERMINATED BY '\t'
   LINES TERMINATED BY '\n'

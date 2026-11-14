@@ -4,9 +4,9 @@
 -- lamp/grant-gameweb-active.sql. gameweb may not insert, update, or
 -- delete the log tables. The communication and simulation selects
 -- are the whole table. communication_log event_kind includes the
--- disconnect reasons. simulation_log includes sim_tick, generation,
--- world_version, actor_user_id, action, target, target_kind, and
--- outcome. agent_log includes
+-- disconnect reasons. simulation_log and simulation_trace share
+-- one row. The page reads actor_id, action, target, target_kind,
+-- and outcome from simulation_log. agent_log includes
 -- sim_tick, generation, world_version, agent_version, event_kind,
 -- agent_id, action, command, target, target_kind, comment, outcome,
 -- sketch_id, cursor, revision, resume_token, reject_reason,

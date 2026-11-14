@@ -24,6 +24,12 @@ These can be nullable columns or a structured comment. The logger thread still n
 
 ## Simulation log
 
+`simulation_log` is the table this scan reads. `simulation_trace`
+is the debug extract and is not this history. The shared row
+reserves `caste_id`, `entity_kind`, `x`, and `y`. Those four are
+null until an emitter copies them. `battle` and `vitals_change`
+are the combat placeholders.
+
 The simulation log should record, at minimum:
 
 - entity birth and death (entity_id, actor_id if assigned, caste_id / genome id, location, sim_tick, world_version),

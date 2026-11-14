@@ -87,35 +87,50 @@ stores `agent.id` and leaves `user_id` null. That id is not a
 foreign key is added after `agent` exists. A denial
 row has no key and no hash.
 
-Simulation log. The simulation account inserts it. The high-level
-table stays on. Columns are `sim_tick`, `generation`,
-`world_version`, `event_kind`, optional `actor_user_id`, `action`,
-optional `target`, optional `target_kind`, `outcome`, and
-`created_at`. `generation` is the world's generation counter at
-the moment the event is stamped. It is null only on a row that
-predates the column. `world_version` stays the world counter.
-`target_kind` is the ruleset designation of that target (`10`
-deer, `11` meat, `20` hall, `30` body) and is null when the row
-has no entity target. `event_kind` is
-`world_start`, `world_stop`, `session_start`, `session_stop`,
-`season`, `battle`, `first_contact`, `entity_created`,
-`entity_destroyed`, `entity_released`, `trace_mode`,
-`trace_target`, or `log_drop`.
+Simulation log and simulation trace share one row. The simulation
+account inserts both. `simulation_log` is the history the agent
+scan reads. It stays on and keeps ranks 1 and 2. `simulation_trace`
+is the debug extract. The same account inserts it while the game
+config key `simulation_trace` is on and the row passes the
+game-master filter. A DBA may truncate that table. `gameweb`
+selects both. `lamp/dump-simulation-trace.sql` writes a delimited
+file. Two runs with the same seed and the same command log match
+when ordered by `sim_tick`, then `id`, aside from `created_at`.
 
-Simulation trace. The same account inserts it while the game
-config key `simulation_trace` is on. Columns are `sim_tick`,
-`generation`, `world_version`, `event_kind`, optional `actor_id`,
-optional `target_id`, optional `target_kind`, `action_id`, and
-`entity_id`, optional `old_value`, `new_value`, and `detail`,
-`log_rank` from 1 to 9, and `created_at`. `generation` is the
-same stamp as the simulation log.
-`event_kind` adds `command_rejected`, `command_accepted`,
-`position_settled`, `inventory_change`, `vitals_change`, and
-`affordance_rebuilt`, and leaves out `log_drop`. `gameweb` does
-not select this table. `lamp/dump-simulation-trace.sql` writes a
-delimited file. A DBA may truncate the table. Two runs with the
-same seed and the same command log match when ordered by
-`sim_tick`, then `id`, aside from `created_at`.
+The shared columns are `sim_tick`, `generation`, `world_version`,
+`event_kind`, optional `actor_id`, optional `caste_id`, `action`,
+optional `action_id`, optional `target`, optional `target_id`,
+optional `target_kind`, optional `entity_id`, optional
+`entity_kind`, optional `x` and `y`, optional `old_value`,
+`new_value`, and `detail`, `outcome`, `log_rank` from 1 to 100,
+and `created_at`. `generation` is the world's generation counter
+at the moment the event is stamped. `world_version` stays the
+world counter. `actor_id` is the actor on the event. The log
+page joins a `core.users` id to the player and an id in the
+agent-actor range to `agent`. `target` is the short label the
+log page shows. `target_id`
+is the numeric id when the event has one. `target_kind` is the
+ruleset designation of that target (`10` deer, `11` meat, `20`
+hall, `30` body) and is null when the row has no entity target.
+`action` is the short word (`start`, `stop`, `deposit`,
+`rejected`). `outcome` is `ok` unless the event carries another
+word. `caste_id`, `entity_kind`, `x`, and `y` are null until a
+later emitter copies the caste, the item designation, and the
+cell. `battle` and `vitals_change` are the combat placeholders.
+Nothing emits `battle`, `season`, or `first_contact` yet.
+
+`event_kind` on both tables is `world_start`, `world_stop`,
+`session_start`, `session_stop`, `season`, `battle`,
+`first_contact`, `entity_created`, `entity_destroyed`,
+`entity_released`, `trace_mode`, `trace_target`, `log_drop`,
+`command_rejected`, `command_accepted`, `position_settled`,
+`inventory_change`, `vitals_change`, or `affordance_rebuilt`.
+`log_drop` is written only on `simulation_log`. The operator
+table indexes `(actor_id)` and `(event_kind, sim_tick)` for the
+scan. The trace table keeps the tick index.
+`CREATE TABLE IF NOT EXISTS` does not alter a table that is
+already there. The live games were rebuilt by dropping both
+tables and creating them again.
 
 Agent log. The agent account inserts it. Columns are `sim_tick`,
 `generation`, `world_version`, `agent_version`, `event_kind`,
