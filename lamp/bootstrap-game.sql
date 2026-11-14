@@ -260,7 +260,8 @@ CREATE TABLE IF NOT EXISTS team_member (
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- One row per message-process lifecycle or fan-out. Not one row per cell.
+-- Lifecycle rows, plus a forward row when a copy was dropped.
+-- Not one row per cell, and not one row per clean delivery.
 -- team_id has no foreign key. A deleted team leaves the log row.
 CREATE TABLE IF NOT EXISTS message_log (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
