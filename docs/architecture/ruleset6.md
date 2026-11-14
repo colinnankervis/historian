@@ -23,4 +23,6 @@ A new game gets the table from the master's schema and from `lamp/bootstrap-game
 
 After a saved team change, `teams.php` tries catalog opcode `reload-teams` when the game is `ready` and `opcode` is NULL. The master signals the message child. If the host is missing, the opcode is already set, or the frame fails, the team change stays and the page says the message process re-reads on SIGHUP. It does not roll the team change back. A live session whose team vanishes is forced to disconnect by communication.
 
+Chat (say/team/world/whisper) rides the same bus; no additional tables are required for the basic cut.
+
 MySQL remains outside the game loop.
