@@ -101,26 +101,48 @@ CREATE TABLE IF NOT EXISTS communication_log (
   CONSTRAINT communication_log_user FOREIGN KEY (user_id) REFERENCES core.users (id)
 ) ENGINE=InnoDB;
 
+-- simulation_log and simulation_trace share this row.
+-- simulation_log is the history the agent scan reads. It keeps
+-- ranks 1 and 2 and is not truncated.
+-- simulation_trace is the debug extract. It is written only while
+-- simulation_trace is on. A DBA may truncate it.
+-- caste_id, entity_kind, x, and y are null until a later emitter
+-- copies them. battle and vitals_change are the combat placeholders.
 CREATE TABLE IF NOT EXISTS simulation_log (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   sim_tick BIGINT UNSIGNED NOT NULL,
   generation BIGINT UNSIGNED NULL DEFAULT NULL,
   world_version BIGINT UNSIGNED NOT NULL,
   event_kind VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  actor_user_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  actor_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  caste_id BIGINT UNSIGNED NULL DEFAULT NULL,
   action VARCHAR(32) NOT NULL,
+  action_id SMALLINT UNSIGNED NULL DEFAULT NULL,
   target VARCHAR(64) NULL DEFAULT NULL,
+  target_id BIGINT UNSIGNED NULL DEFAULT NULL,
   target_kind INT UNSIGNED NULL DEFAULT NULL,
+  entity_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  entity_kind INT UNSIGNED NULL DEFAULT NULL,
+  x INT NULL DEFAULT NULL,
+  y INT NULL DEFAULT NULL,
+  old_value VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+  new_value VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+  detail VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
   outcome VARCHAR(32) NOT NULL,
+  log_rank TINYINT UNSIGNED NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY simulation_log_tick (sim_tick, id),
-  KEY simulation_log_actor (actor_user_id),
+  KEY simulation_log_actor (actor_id),
+  KEY simulation_log_kind (event_kind, sim_tick),
+  CONSTRAINT simulation_log_rank CHECK (log_rank BETWEEN 1 AND 100),
   CONSTRAINT simulation_log_kind CHECK (event_kind IN (
     'world_start', 'world_stop', 'session_start', 'session_stop',
     'season', 'battle', 'first_contact',
     'entity_created', 'entity_destroyed', 'entity_released',
-    'trace_mode', 'trace_target', 'log_drop'))
+    'trace_mode', 'trace_target', 'log_drop',
+    'command_rejected', 'command_accepted', 'position_settled',
+    'inventory_change', 'vitals_change', 'affordance_rebuilt'))
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS simulation_trace (
@@ -130,23 +152,30 @@ CREATE TABLE IF NOT EXISTS simulation_trace (
   world_version BIGINT UNSIGNED NOT NULL,
   event_kind VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   actor_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  caste_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  action VARCHAR(32) NOT NULL,
+  action_id SMALLINT UNSIGNED NULL DEFAULT NULL,
+  target VARCHAR(64) NULL DEFAULT NULL,
   target_id BIGINT UNSIGNED NULL DEFAULT NULL,
   target_kind INT UNSIGNED NULL DEFAULT NULL,
-  action_id SMALLINT UNSIGNED NULL DEFAULT NULL,
   entity_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  entity_kind INT UNSIGNED NULL DEFAULT NULL,
+  x INT NULL DEFAULT NULL,
+  y INT NULL DEFAULT NULL,
   old_value VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
   new_value VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
   detail VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+  outcome VARCHAR(32) NOT NULL,
   log_rank TINYINT UNSIGNED NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY simulation_trace_tick (sim_tick, id),
-  CONSTRAINT simulation_trace_rank CHECK (log_rank BETWEEN 1 AND 9),
+  CONSTRAINT simulation_trace_rank CHECK (log_rank BETWEEN 1 AND 100),
   CONSTRAINT simulation_trace_kind CHECK (event_kind IN (
     'world_start', 'world_stop', 'session_start', 'session_stop',
     'season', 'battle', 'first_contact',
     'entity_created', 'entity_destroyed', 'entity_released',
-    'trace_mode', 'trace_target',
+    'trace_mode', 'trace_target', 'log_drop',
     'command_rejected', 'command_accepted', 'position_settled',
     'inventory_change', 'vitals_change', 'affordance_rebuilt'))
 ) ENGINE=InnoDB;
