@@ -17,7 +17,7 @@
 
 It follows the same pattern as adding players to a game. Deleting a team removes the membership rows. `team_member` has `UNIQUE (login_type, login_id)`.
 
-`message_log` is created for the message process logging thread. The kinds are `start`, `stop`, `reload`, `forward`, and `drop`. The Logs pane has a Message log card after the agent log and before the simulation log. A failed select says `This log is not available.` An empty table says `No rows.`
+`message_log` is created for the message process logging thread. The kinds are `start`, `stop`, `reload`, `forward`, and `drop`. A `forward` row is written when a viewport copy is dropped, and its detail names the publishing login. A delivery that drops nothing is not inserted. The Logs pane has a Message log card after the agent log and before the simulation log. A failed select says `This log is not available.` An empty table says `No rows.`
 
 A new game gets the table from the master's schema and from `lamp/bootstrap-game.sql`. `core.grant_game_accounts` inserts `message_log` for `gamed_message` and selects it for `gameweb`. Do not run `lamp/grant-message.sql`. That file creates a user with a sample password.
 
