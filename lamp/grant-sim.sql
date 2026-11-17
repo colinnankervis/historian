@@ -17,3 +17,5 @@ GRANT INSERT ON game_alpha.simulation_log TO 'gamed_sim'@'localhost';
 GRANT INSERT ON game_alpha.simulation_log TO 'gamed_sim'@'%';
 GRANT INSERT ON game_alpha.simulation_trace TO 'gamed_sim'@'localhost';
 GRANT INSERT ON game_alpha.simulation_trace TO 'gamed_sim'@'%';
+GRANT INSERT ON game_alpha.admin_log TO 'gamed_sim'@'localhost';
+GRANT INSERT ON game_alpha.admin_log TO 'gamed_sim'@'%';

@@ -32,6 +32,8 @@ GRANT SELECT (worker_name, slot, caste_id, script) ON game_alpha.worker_slot TO 
 GRANT SELECT (worker_name, slot, caste_id, script) ON game_alpha.worker_slot TO 'gamed_comm'@'%';
 GRANT INSERT ON game_alpha.communication_log TO 'gamed_comm'@'localhost';
 GRANT INSERT ON game_alpha.communication_log TO 'gamed_comm'@'%';
+GRANT INSERT ON game_alpha.admin_log TO 'gamed_comm'@'localhost';
+GRANT INSERT ON game_alpha.admin_log TO 'gamed_comm'@'%';
 GRANT SELECT ON game_alpha.team TO 'gamed_comm'@'localhost';
 GRANT SELECT ON game_alpha.team TO 'gamed_comm'@'%';
 GRANT SELECT ON game_alpha.team_member TO 'gamed_comm'@'localhost';

@@ -238,6 +238,17 @@ row is `caste_id` plus `script`. The agenthost is the only writer.
 `gameweb` may select both for a later card. Unit bodies are not
 rows in either table.
 
+Admin log. One row when a shared ring's sticky high-water crosses
+25, 50, 75, 90, or 100 percent. `process_name` is the logger
+(`simulation`, `communication`, `message`, or `agenthost`).
+`region_name` is `session-N`, `comm-to-message`, `message-to-comm`,
+`worker-N-in`, or `worker-N-out`. `current_occ` is the depth at
+the sample. `max_occ` is the sticky high-water. `threshold_pct`
+is the step just crossed. `gamed_sim`, `gamed_comm`, `gamed_message`,
+and `gamed_agent` insert. `gameweb` selects. A new game gets the
+table from the master. `lamp/migrate-admin-log.sql` adds it to a
+game that already exists.
+
 Privileges
 ----------
 
@@ -279,7 +290,7 @@ and `team_member`. `gameweb` selects `caste` and
 Registration reads `id` and `agent_id` on `caste`, and `worker_name`,
 `slot`, `caste_id`, and `script` on `worker_slot`. It does not write
 either table. It does not read a `family` table or `family_actor`.
-`gamed_sim` gains no new table. `gamed_agent` selects `id`,
+`gamed_sim` inserts `admin_log` and does not select it. `gamed_agent` selects `id`,
 `agent_name`, and `config_name` on `agent`. It has
 `INSERT`, `UPDATE`, `DELETE`, and
 `SELECT` on `caste` and `worker_slot`.

@@ -305,6 +305,20 @@ CREATE TABLE IF NOT EXISTS message_log (
   )
 ) ENGINE=InnoDB;
 
+-- Sticky ring high-water. One row when a threshold is crossed.
+-- lamp/migrate-admin-log.sql creates this on a game that already exists.
+CREATE TABLE IF NOT EXISTS admin_log (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  process_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  region_name VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  current_occ INT UNSIGNED NOT NULL,
+  max_occ INT UNSIGNED NOT NULL,
+  threshold_pct TINYINT UNSIGNED NOT NULL,
+  logged_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  KEY admin_log_region (process_name, region_name, logged_at)
+) ENGINE=InnoDB;
+
 -- communication_log is created before agent, so this foreign key
 -- follows. Drop first so a second run of this file can add it again.
 ALTER TABLE communication_log DROP CONSTRAINT IF EXISTS communication_log_agent;
