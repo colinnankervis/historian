@@ -16,3 +16,5 @@ GRANT SELECT ON game_alpha.team_member TO 'gamed_message'@'localhost';
 GRANT SELECT ON game_alpha.team_member TO 'gamed_message'@'%';
 GRANT INSERT ON game_alpha.message_log TO 'gamed_message'@'localhost';
 GRANT INSERT ON game_alpha.message_log TO 'gamed_message'@'%';
+GRANT INSERT ON game_alpha.admin_log TO 'gamed_message'@'localhost';
+GRANT INSERT ON game_alpha.admin_log TO 'gamed_message'@'%';

@@ -127,7 +127,9 @@ fills a bento of that game's active players, agent host, active
 agents, communication log, agent log, message log, and simulation
 log, each in a scroller. The message log sits after the agent log
 and before the simulation log. Its columns are When, Kind, Team,
-and Detail. A failed select says `This log is not available.`
+and Detail. The admin log card is last, under the simulation trace.
+Its columns are When, Process, Region, Current, Max, and Threshold.
+A failed select says `This log is not available.`
 The active-player list does not include the key hash. The
 agent-host card sits between active players and active agents. Its slots table is every
 `worker_slot` row, empty cells included. Its castes table is every

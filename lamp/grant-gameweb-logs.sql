@@ -39,3 +39,5 @@ GRANT SELECT ON game_alpha.simulation_trace TO 'gameweb'@'localhost';
 GRANT SELECT ON game_alpha.simulation_trace TO 'gameweb'@'%';
 GRANT SELECT ON game_alpha.message_log TO 'gameweb'@'localhost';
 GRANT SELECT ON game_alpha.message_log TO 'gameweb'@'%';
+GRANT SELECT ON game_alpha.admin_log TO 'gameweb'@'localhost';
+GRANT SELECT ON game_alpha.admin_log TO 'gameweb'@'%';

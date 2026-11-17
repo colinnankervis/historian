@@ -281,6 +281,14 @@ Per-game privileges are not applied by hand. The master creates
 the game tables, skips every GRANT line in its own SQL, and calls
 core.grant_game_accounts with that database name.
 
+lamp/migrate-admin-log.sql adds admin_log to each existing catalog
+database and calls core.grant_game_accounts for that database.
+Source the updated grant-game-accounts.sql first, then this file.
+The procedure fails when a named table is missing, so the script
+creates the table before the call. A new game still receives the
+table from the master. The script does not create users or write
+the catalog.
+
 Confirm the seed:
 
     mysql --protocol=socket -e "SELECT id, username, application_admin FROM core.users;"
