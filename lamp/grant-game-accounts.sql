@@ -63,7 +63,7 @@ BEGIN
       SET host_name = '%';
     END IF;
     SET n = 0;
-    WHILE n < 45 DO
+    WHILE n < 47 DO
       SET n = n + 1;
       SET @hg_sql = CASE n
         WHEN 1 THEN CONCAT(
@@ -201,6 +201,12 @@ BEGIN
         WHEN 45 THEN CONCAT(
           'GRANT SELECT ON `', p_database,
           '`.admin_log TO ''gameweb''@''', host_name, '''')
+        WHEN 46 THEN CONCAT(
+          'GRANT INSERT ON `', p_database,
+          '`.agent_error_log TO ''gamed_agent''@''', host_name, '''')
+        WHEN 47 THEN CONCAT(
+          'GRANT SELECT ON `', p_database,
+          '`.agent_error_log TO ''gameweb''@''', host_name, '''')
       END;
       PREPARE hg_grant FROM @hg_sql;
       EXECUTE hg_grant;

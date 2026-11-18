@@ -31,6 +31,8 @@ GRANT SELECT (id, agent_name, config_name, created_at)
   ON game_alpha.agent TO 'gameweb'@'%';
 GRANT SELECT ON game_alpha.agent_log TO 'gameweb'@'localhost';
 GRANT SELECT ON game_alpha.agent_log TO 'gameweb'@'%';
+GRANT SELECT ON game_alpha.agent_error_log TO 'gameweb'@'localhost';
+GRANT SELECT ON game_alpha.agent_error_log TO 'gameweb'@'%';
 GRANT SELECT ON game_alpha.communication_log TO 'gameweb'@'localhost';
 GRANT SELECT ON game_alpha.communication_log TO 'gameweb'@'%';
 GRANT SELECT ON game_alpha.simulation_log TO 'gameweb'@'localhost';
