@@ -291,6 +291,7 @@ CREATE TABLE IF NOT EXISTS caste (
   ordinal INT UNSIGNED NOT NULL,
   display_name VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin
     GENERATED ALWAYS AS (CONCAT(caste_type, '-', ordinal)) STORED,
+  think_hz TINYINT UNSIGNED NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -298,6 +299,7 @@ CREATE TABLE IF NOT EXISTS caste (
   CONSTRAINT caste_type_shape CHECK (
     caste_type REGEXP '^[A-Za-z][A-Za-z0-9_-]{0,31}$'
   ),
+  CONSTRAINT caste_think_hz CHECK (think_hz BETWEEN 1 AND 100),
   CONSTRAINT caste_agent FOREIGN KEY (agent_id) REFERENCES agent (id)
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
@@ -307,10 +309,12 @@ CREATE TABLE IF NOT EXISTS worker_slot (
   slot TINYINT UNSIGNED NOT NULL,
   caste_id BIGINT UNSIGNED NULL,
   script VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL,
+  think_hz TINYINT UNSIGNED NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (worker_name, slot),
-  CONSTRAINT worker_slot_slot CHECK (slot <= 7)
+  CONSTRAINT worker_slot_slot CHECK (slot <= 7),
+  CONSTRAINT worker_slot_think_hz CHECK (think_hz BETWEEN 1 AND 100)
 ) ENGINE=InnoDB;
 
 -- login_type 1 is a player (core.users.id). 2 is an agent (agent.id).
