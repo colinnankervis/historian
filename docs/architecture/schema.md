@@ -263,7 +263,7 @@ row is `caste_id` plus `script`. The agenthost is the only writer.
 rows in either table.
 
 Admin log. One row when a shared ring's sticky high-water crosses
-25, 50, 75, 90, or 100 percent. `process_name` is the logger
+5, 10, 25, 50, 75, 90, 95, or 100 percent. `process_name` is the logger
 (`simulation`, `communication`, `message`, or `agenthost`).
 `region_name` is `session-N`, `comm-to-message`, `message-to-comm`,
 `worker-N-in`, or `worker-N-out`. `current_occ` is the depth at
