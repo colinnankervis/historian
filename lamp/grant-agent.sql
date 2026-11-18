@@ -24,5 +24,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON game_alpha.worker_slot TO 'gamed_agent'@
 GRANT SELECT, INSERT, UPDATE, DELETE ON game_alpha.worker_slot TO 'gamed_agent'@'%';
 GRANT INSERT ON game_alpha.agent_log TO 'gamed_agent'@'localhost';
 GRANT INSERT ON game_alpha.agent_log TO 'gamed_agent'@'%';
+GRANT INSERT ON game_alpha.agent_error_log TO 'gamed_agent'@'localhost';
+GRANT INSERT ON game_alpha.agent_error_log TO 'gamed_agent'@'%';
 GRANT INSERT ON game_alpha.admin_log TO 'gamed_agent'@'localhost';
 GRANT INSERT ON game_alpha.admin_log TO 'gamed_agent'@'%';

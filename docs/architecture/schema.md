@@ -89,7 +89,7 @@ row has no key and no hash.
 
 Simulation log and simulation trace share one row. The simulation
 account inserts both. `simulation_log` is the history the agent
-scan reads. It stays on and keeps ranks 1 and 2. `simulation_trace`
+scan reads. It stays on and keeps ranks 1 through 5. `simulation_trace`
 is the debug extract. The same account inserts it while the game
 config key `simulation_trace` is on and the row passes the
 game-master filter. A DBA may truncate that table. `gameweb`
@@ -100,31 +100,44 @@ when ordered by `sim_tick`, then `id`, aside from `created_at`.
 The shared columns are `sim_tick`, `generation`, `world_version`,
 `event_kind`, optional `actor_id`, optional `caste_id`, `action`,
 optional `action_id`, optional `target`, optional `target_id`,
-optional `target_kind`, optional `entity_id`, optional
-`entity_kind`, optional `x` and `y`, optional `old_value`,
+optional `target_kind`, optional `target_actor_id`, optional
+`entity_id`, optional `entity_kind`, optional `x` and `y`,
+optional `amount`, optional `source`, optional `old_value`,
 `new_value`, and `detail`, `outcome`, `log_rank` from 1 to 100,
 and `created_at`. `generation` is the world's generation counter
 at the moment the event is stamped. `world_version` stays the
-world counter. `actor_id` is the actor on the event. The log
+world counter. `actor_id` is the mind on a birth or a death, and
+the causer on other rows. The log
 page joins a `core.users` id to the player and an id in the
 agent-actor range to `agent`. `target` is the short label the
 log page shows. `target_id`
 is the numeric id when the event has one. `target_kind` is the
 ruleset designation of that target (`10` deer, `11` meat, `20`
 hall, `30` body) and is null when the row has no entity target.
-`action` is the short word (`start`, `stop`, `deposit`,
+`target_actor_id` is the other body's mind and stays null until a
+row has one. `action` is the short word (`start`, `stop`, `deposit`,
 `rejected`). `outcome` is `ok` unless the event carries another
-word. `caste_id`, `entity_kind`, `x`, and `y` are null until a
-later emitter copies the caste, the item designation, and the
-cell. `battle` and `vitals_change` are the combat placeholders.
-Nothing emits `battle`, `season`, or `first_contact` yet.
+word. Birth, death, and a game-master destroy fill `caste_id`,
+`entity_kind`, `x`, `y`, `amount`, and `source` when the fact has
+them. `source` is `gm`, `world`, or `agent`. A harvest or a deposit fills
+`amount`, `entity_kind`, the source body in `entity_id`, and the
+destination body in `target_id`, with `source` `agent`. A terrain
+edit is `command_accepted` with detail `terrain`, the cell, and
+the new terrain in `amount`. `first_contact` is one row per caste
+and entity kind, the first time a minded body of that caste is
+published a view that contains the kind. A painted hall or carcass
+does not emit it by itself. Nothing emits `battle` or `season`
+yet. A live game needs the ALTER in
+`simulation/docs/architecture/agent-spawn.md` before the new
+binary inserts a row.
 
 `event_kind` on both tables is `world_start`, `world_stop`,
 `session_start`, `session_stop`, `season`, `battle`,
 `first_contact`, `entity_created`, `entity_destroyed`,
 `entity_released`, `trace_mode`, `trace_target`, `log_drop`,
 `command_rejected`, `command_accepted`, `position_settled`,
-`inventory_change`, `vitals_change`, or `affordance_rebuilt`.
+`inventory_change`, `vitals_change`, `affordance_rebuilt`,
+`birth`, or `death`.
 `log_drop` is written only on `simulation_log`. The operator
 table indexes `(actor_id)` and `(event_kind, sim_tick)` for the
 scan. The trace table keeps the tick index.
@@ -134,9 +147,13 @@ tables and creating them again.
 
 Agent log. The agent account inserts it. Columns are `sim_tick`,
 `generation`, `world_version`, `agent_version`, `event_kind`,
-optional `agent_id`, optional `caste_id`, `action`, optional `command`, optional
+optional `agent_id`, optional `caste_id`, optional `actor_id`,
+optional `entity_id`, `action`, optional `command`, optional
 `target`, optional `target_kind`, optional `comment`, `outcome`,
-and `created_at`. `event_kind` is `host`,
+and `created_at`. `actor_id` is the mind and `entity_id` is the body.
+Both are null on a host row, a worker row, a desire, and `request-full`.
+There is no foreign key on either column. The index is `(actor_id, sim_tick)`.
+`event_kind` is `host`,
 `worker`, `think`, or `log_drop`. `command` is the small return
 code on a think row and null on the others. `target` is a short
 name or object id. `target_kind` is the ruleset designation of
@@ -158,6 +175,13 @@ Additional nullable columns for the regression-floor narrating trace
 `TRUNCATE` can be refused because of the foreign key, and those
 rows stay. `DELETE FROM agent_log` clears the child table. The
 logs page reads the table on each request.
+
+`agent_error_log` is the non-decision class. A view reject, a dropped
+line, a failed belief-map load, a host or worker fault, and an empty
+roster go here. `event_kind` uses the same four words as `agent_log`.
+`actor_id` stays null when no mind is bound. `agent_id` references
+`agent(id)` and is set null when that account is deleted. The page
+reads this card after the agent log.
 
 Agent identity. One row per agent in that game's database:
 `agent_name`, `config_name` (the same name), and `key_hash`.

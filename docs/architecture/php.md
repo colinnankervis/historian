@@ -124,9 +124,14 @@ Logs
 The Logs item on the rail is for an application admin. The pane
 shows `operator_audit` in a scroller. Below it, a game selector
 fills a bento of that game's active players, agent host, active
-agents, communication log, agent log, message log, and simulation
-log, each in a scroller. The message log sits after the agent log
-and before the simulation log. Its columns are When, Kind, Team,
+agents, communication log, agent log, agent error log, message log,
+and simulation log, each in a scroller. The agent error log sits
+after the agent log and before the message log. Its columns are
+When, Tick, Gen, World, Ver, Agent, Caste, Actor, Entity, Kind,
+Action, Target, Comment, and Outcome. Actor is the mind and Entity
+is the body. Both are blank when the row names no unit. The message
+log sits after that card and before the simulation log. Its columns
+are When, Kind, Team,
 and Detail. The admin log card is last, under the simulation trace.
 Its columns are When, Process, Region, Current, Max, and Threshold.
 A failed select says `This log is not available.`
