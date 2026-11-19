@@ -80,7 +80,7 @@ lines ending in LF, and nothing else:
 The key line is `bin2hex` of the 32 raw bytes. It is not the SHA-256
 stored in the table. The client hex-decodes that line and sends those
 32 bytes on the game port. This body is not a `proto_frame`. An audit
-row may record the user id and the catalog id. It does not record the
+row records the user id and `catalog.game_name`. It does not record the
 password, the raw key, or the hash.
 
 Game list
@@ -120,9 +120,9 @@ A row is included only when this user has a membership on it
 (`member` or `master`), `catalog.state` is `ready`, `opcode` is
 NULL, `published_port` is set, and `host_id` is set. Both
 `game_heartbeat` and the host `heartbeat` are non-NULL. Their age
-rule is the HTML lobby's fresh window. `game_name` is not unique.
-Every matching row is returned. This script does not choose among
-duplicate names. The client treats zero lines with that name as no
+rule is the HTML lobby's fresh window. `game_name` is unique.
+Every matching row is returned. This script does not choose.
+The client treats zero lines with that name as no
 such game, and more than one line with that name as an error.
 
 This request is a read. It does not draw a key, does not insert an

@@ -64,6 +64,7 @@ CREATE TABLE catalog (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY catalog_database_name (database_name),
+  UNIQUE KEY catalog_game_name (game_name),
   KEY catalog_state (state, game_heartbeat),
   KEY catalog_host (host_id),
   KEY catalog_agent_host (agent_host_id),

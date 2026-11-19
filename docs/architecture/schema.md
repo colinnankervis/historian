@@ -27,7 +27,7 @@ on one game.
 
 Catalog. Game name, database name, config name, state, opcode, requester.
 `game_name` is `ascii_bin`, so the match is case-sensitive, and it
-is not unique. The shape is a leading letter, then letters, digits,
+is unique. The shape is a leading letter, then letters, digits,
 and underscore, at most 32 characters. `database_name` is the unique
 name. The daemon adds host id, published port, and a game heartbeat
 after it binds the listener. The port comes from the topology range.
