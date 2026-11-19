@@ -26,7 +26,7 @@ body. A line is included for a membership of `member` or `master`
 when the catalog row is `ready`, `opcode` is NULL, `published_port`
 is set, `host_id` is set, and both heartbeat columns are non-NULL
 and inside this lobby's fresh window. Every matching row is
-returned. `game_name` is not unique, and this script does not
+returned. `game_name` is unique, and this script does not
 choose. It does not draw a key. The lines are in auth.md. The
 client posts the picked catalog id to `/join.php`.
 
