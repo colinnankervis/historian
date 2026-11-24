@@ -151,7 +151,7 @@ optional `agent_id`, optional `caste_id`, optional `actor_id`,
 optional `entity_id`, `action`, optional `command`, optional
 `target`, optional `target_kind`, optional `comment`, `outcome`,
 and `created_at`. `actor_id` is the mind and `entity_id` is the body.
-Both are null on a host row, a worker row, a desire, and `request-full`.
+Both are null on a host row, a worker row, and a desire.
 There is no foreign key on either column. The index is `(actor_id, sim_tick)`.
 `event_kind` is `host`,
 `worker`, `think`, or `log_drop`. `command` is the small return
@@ -177,8 +177,11 @@ rows stay. `DELETE FROM agent_log` clears the child table. The
 logs page reads the table on each request.
 
 `agent_error_log` is the non-decision class. A view reject, a dropped
-line, a failed belief-map load, a host or worker fault, and an empty
-roster go here. `event_kind` uses the same four words as `agent_log`.
+line, a failed belief-map load, a host or worker fault, an empty
+roster, and a snapshot request (`request-full`) go here. `event_kind`
+uses the same four words as `agent_log`. A snapshot request has a null
+mind and body. A view reject stores the mind from the sent command and
+the body from the roster when that send is still remembered.
 `actor_id` stays null when no mind is bound. `agent_id` references
 `agent(id)` and is set null when that account is deleted. The page
 reads this card after the agent log.
