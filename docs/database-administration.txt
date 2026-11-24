@@ -11,7 +11,7 @@ client uses TCP for that IP even when --protocol=socket is also
 set. -h localhost on the command line selects the socket account.
 The TCP account is the same user at @'%'. MariaDB accepts it when
 bind-address includes that IP. lamp/account-hosts.sql copies the
-socket password onto that row and grants gamed_provision the
+socket password onto that row and grants masterd_provision the
 schema privileges on both rows before core exists. A later
 password change is applied to both rows. The operator login stays
 the socket account and is not copied.
@@ -35,7 +35,7 @@ On this lab the owner is the operator account. The architecture
 notes call that owner gamed when the master runs as its own user.
 
 PHP, as the Apache worker, reads two of these files. The master
-reads master.conf, gamed.cnf, and control.key. The communication
+reads master.conf, masterd.cnf, and control.key. The communication
 child reads comm.cnf. The simulation child reads sim.cnf. Apache
 cannot read the mode 0400 files.
 
@@ -48,7 +48,7 @@ master.conf
     address of the control listener and of the game ports.
     php_peer is the only IPv4 address allowed to send a control
     frame. credential_file is the master's MariaDB option file,
-    /etc/gamed/gamed.cnf. game_root is the directory of each
+    /etc/gamed/masterd.cnf. game_root is the directory of each
     game directory. The conf is <config name>/<config name>.conf,
     under /home/gamed on this host.
     control_port is the control listener. game_port_base and
@@ -68,11 +68,11 @@ master.conf
     control_port, and a create also reads host_id. Mode 0440
     and group www-data let PHP read the file. PHP cannot write it.
 
-gamed.cnf
-    Mode 0400. MariaDB option file for gamed_provision. The master
+masterd.cnf
+    Mode 0400. MariaDB option file for masterd_provision. The master
     passes it as the client default file. The bootstrap below uses
     the same file. The lab file has [client], host=localhost, the
-    socket, user=gamed_provision, and the password. host=localhost
+    socket, user=masterd_provision, and the password. host=localhost
     uses the socket account. An IP in that line uses the TCP
     account, the same user at @'%'. The account creates and drops
     databases and tables. It has no GRANT OPTION. Its schema
@@ -144,7 +144,7 @@ agent.cnf
     socket, user=gamed_agent, and the password. An IP in host uses
     the same user at @'%'. The account selects database_name,
     game_name, and config_name on core.catalog. The master inserts
-    core.operator_audit through gamed_provision. Per game it selects
+    core.operator_audit through masterd_provision. Per game it selects
     id, agent_name, and config_name on agent, id and family_name on
     family, and id, family_id, and caste on family_actor, and it
     inserts agent_log. The agent and family selects omit key_hash.
@@ -192,7 +192,7 @@ From the historian directory, as the operator:
 
     mysql --protocol=socket < lamp/clean.sql
 
-This strips every privilege from gamed_provision, gameweb,
+This strips every privilege from masterd_provision, gameweb,
 gamed_comm, gamed_sim, gamed_agent, and gamed_message, at
 @localhost and at @'%'. A missing account is skipped.
 It then
@@ -218,7 +218,7 @@ active_player when the master created a game.
 
 The statement that clears one account is:
 
-    REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'gamed_provision'@'%';
+    REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'masterd_provision'@'%';
 
 It has no ON clause. REVOKE ALL PRIVILEGES, GRANT OPTION ON
 core.users is a syntax error. REVOKE ALL PRIVILEGES ON one table
@@ -233,13 +233,13 @@ Populate
 
 Run this after a clean, from the historian directory.
 account-hosts.sql comes first. The clean removed the schema
-grants, and bootstrap connects as gamed_provision. When gamed.cnf
+grants, and bootstrap connects as masterd_provision. When masterd.cnf
 says host=localhost, that is the socket row. When host is an IP,
-that command is gamed_provision@'%' even with --protocol=socket.
+that command is masterd_provision@'%' even with --protocol=socket.
 -h localhost on that one command uses the socket row instead.
 
     mysql --protocol=socket < lamp/account-hosts.sql
-    mysql --defaults-extra-file=/etc/gamed/gamed.cnf --protocol=socket < lamp/bootstrap-core.sql
+    mysql --defaults-extra-file=/etc/gamed/masterd.cnf --protocol=socket < lamp/bootstrap-core.sql
     mysql --protocol=socket < lamp/seed-core.sql
     mysql --protocol=socket < lamp/grant-gameweb.sql
     mysql --protocol=socket < lamp/grant-provision.sql
@@ -266,11 +266,11 @@ grant-gameweb.sql grants the panel account on both hosts.
 grant-provision.sql grants the master its catalog, host, and
 audit writes. It installs core.user_is_application_admin and
 grants EXECUTE on that function. It does not grant SELECT on
-core.users. It grants gamed_provision the membership column
+core.users. It grants masterd_provision the membership column
 select, and gamed_comm SELECT on core.membership.
 
 grant-game-accounts.sql installs core.grant_game_accounts and
-grants EXECUTE to gamed_provision. remove-game-row.sql installs
+grants EXECUTE to masterd_provision. remove-game-row.sql installs
 core.remove_game_row and grants EXECUTE to the same account. The
 master calls the first after it creates a game database, and the
 second after it has dropped one. Both procedures are created by
@@ -335,7 +335,7 @@ every cnf onto every host would put the daemon passwords on the
 web host.
 
 host1, the panel
-    gameweb.cnf and master.conf. No gamed.cnf, comm.cnf,
+    gameweb.cnf and master.conf. No masterd.cnf, comm.cnf,
     sim.cnf, agent.cnf, message.cnf, or control.key. The pages read the control secret
     from the [control] section of gameweb.cnf.
 
@@ -376,21 +376,21 @@ host2, the database
     The one-time grants and core.grant_game_accounts name both
     hosts. A game the procedure grants is granted to the socket
     row and the TCP row. EXECUTE on the two procedures is granted
-    to gamed_provision at both hosts. Moving the panel or the
+    to masterd_provision at both hosts. Moving the panel or the
     daemons changes the source address MariaDB sees. @'%' already
     matches that address.
 
 host3, the game host
-    master.conf, gamed.cnf, comm.cnf, sim.cnf, agent.cnf,
+    master.conf, masterd.cnf, comm.cnf, sim.cnf, agent.cnf,
     message.cnf, and control.key. Nothing reads message.cnf yet.
     master.conf is readable by the account that runs the master.
     bind_address is host3. php_peer is host1.
-    credential_file is /etc/gamed/gamed.cnf. game_root,
+    credential_file is /etc/gamed/masterd.cnf. game_root,
     control_port, and the game-port range stay. The database
     address is the host line in comm.cnf, sim.cnf, and agent.cnf.
 
     Each cnf is mode 0400, with host set to host2's lab address
-    and no socket line. The users are gamed_provision,
+    and no socket line. The users are masterd_provision,
     gamed_comm, gamed_sim, gamed_agent, and gamed_message. The master, the
     communication child, the simulation child, and the plane host pass
     that file to the client library and connect from there.
@@ -400,7 +400,7 @@ host3, the game host
     stay on this host. The panel never reads them.
 
 Traffic is four paths. host1 to host2 on 3306 as gameweb.
-host3 to host2 on 3306 as gamed_provision, gamed_comm,
+host3 to host2 on 3306 as masterd_provision, gamed_comm,
 gamed_sim, and gamed_agent. host1 to
 host3 on control_port, which the master accepts because
 php_peer is host1. Players to host3 on the published game port.

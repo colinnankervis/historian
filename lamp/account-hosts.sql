@@ -56,7 +56,7 @@ END
 
 DELIMITER ;
 
-CALL tmp_clone_tcp('gamed_provision');
+CALL tmp_clone_tcp('masterd_provision');
 CALL tmp_clone_tcp('gamed_comm');
 CALL tmp_clone_tcp('gamed_sim');
 CALL tmp_clone_tcp('gamed_agent');
@@ -69,7 +69,7 @@ DROP PROCEDURE tmp_clone_tcp;
 -- able to create the database before grant-provision.sql can run.
 GRANT CREATE, DROP, REFERENCES, INDEX, ALTER, SHOW DATABASES,
   CREATE TEMPORARY TABLES, LOCK TABLES, CREATE VIEW, SHOW VIEW, TRIGGER
-  ON *.* TO 'gamed_provision'@'localhost';
+  ON *.* TO 'masterd_provision'@'localhost';
 GRANT CREATE, DROP, REFERENCES, INDEX, ALTER, SHOW DATABASES,
   CREATE TEMPORARY TABLES, LOCK TABLES, CREATE VIEW, SHOW VIEW, TRIGGER
-  ON *.* TO 'gamed_provision'@'%';
+  ON *.* TO 'masterd_provision'@'%';

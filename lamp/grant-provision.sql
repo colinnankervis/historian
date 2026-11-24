@@ -1,5 +1,5 @@
 -- Status writes for the master daemon. Run as the operator.
--- gamed_provision may read a catalog row and set state, host_id,
+-- masterd_provision may read a catalog row and set state, host_id,
 -- published_port, and game_heartbeat. MariaDB requires SELECT on
 -- every column named in the WHERE clause.
 -- It may set opcode and agent_opcode only to NULL. That consumes
@@ -12,19 +12,19 @@
 -- Schema privileges. No GRANT OPTION. auth/provisioning.txt names this list.
 GRANT CREATE, DROP, REFERENCES, INDEX, ALTER, SHOW DATABASES,
   CREATE TEMPORARY TABLES, LOCK TABLES, CREATE VIEW, SHOW VIEW, TRIGGER
-  ON *.* TO 'gamed_provision'@'localhost';
+  ON *.* TO 'masterd_provision'@'localhost';
 GRANT CREATE, DROP, REFERENCES, INDEX, ALTER, SHOW DATABASES,
   CREATE TEMPORARY TABLES, LOCK TABLES, CREATE VIEW, SHOW VIEW, TRIGGER
-  ON *.* TO 'gamed_provision'@'%';
+  ON *.* TO 'masterd_provision'@'%';
 
-GRANT SELECT ON core.catalog TO 'gamed_provision'@'localhost';
-GRANT SELECT ON core.catalog TO 'gamed_provision'@'%';
+GRANT SELECT ON core.catalog TO 'masterd_provision'@'localhost';
+GRANT SELECT ON core.catalog TO 'masterd_provision'@'%';
 GRANT UPDATE (state, host_id, published_port, game_heartbeat, opcode,
   agent_state, agent_host_id, agent_opcode)
-  ON core.catalog TO 'gamed_provision'@'localhost';
+  ON core.catalog TO 'masterd_provision'@'localhost';
 GRANT UPDATE (state, host_id, published_port, game_heartbeat, opcode,
   agent_state, agent_host_id, agent_opcode)
-  ON core.catalog TO 'gamed_provision'@'%';
+  ON core.catalog TO 'masterd_provision'@'%';
 
 -- The master registers its host from master.conf and refreshes
 -- the host heartbeat about once a minute.
@@ -34,7 +34,7 @@ GRANT UPDATE (state, host_id, published_port, game_heartbeat, opcode,
 -- The admin check is a DEFINER function. A column SELECT on core.users
 -- makes MariaDB refuse REFERENCES when this account creates a game
 -- table whose foreign key points at users. Global REFERENCES does not
--- win while that column grant exists. gamed_provision has EXECUTE on
+-- win while that column grant exists. masterd_provision has EXECUTE on
 -- the function and no SELECT on core.users. Re-running this file
 -- revokes a column SELECT left by an older copy.
 DROP FUNCTION IF EXISTS core.user_is_application_admin;
@@ -70,8 +70,8 @@ SQL SECURITY INVOKER
 BEGIN
   DECLARE CONTINUE HANDLER FOR 1141, 1147 BEGIN END;
 
-  REVOKE SELECT (id, application_admin) ON core.users FROM 'gamed_provision'@'localhost';
-  REVOKE SELECT (id, application_admin) ON core.users FROM 'gamed_provision'@'%';
+  REVOKE SELECT (id, application_admin) ON core.users FROM 'masterd_provision'@'localhost';
+  REVOKE SELECT (id, application_admin) ON core.users FROM 'masterd_provision'@'%';
 END //
 
 DELIMITER ;
@@ -79,36 +79,36 @@ DELIMITER ;
 CALL core.tmp_revoke_user_select();
 DROP PROCEDURE core.tmp_revoke_user_select;
 
-GRANT EXECUTE ON FUNCTION core.user_is_application_admin TO 'gamed_provision'@'localhost';
-GRANT EXECUTE ON FUNCTION core.user_is_application_admin TO 'gamed_provision'@'%';
+GRANT EXECUTE ON FUNCTION core.user_is_application_admin TO 'masterd_provision'@'localhost';
+GRANT EXECUTE ON FUNCTION core.user_is_application_admin TO 'masterd_provision'@'%';
 GRANT SELECT (user_id, catalog_id, member_role)
-  ON core.membership TO 'gamed_provision'@'localhost';
+  ON core.membership TO 'masterd_provision'@'localhost';
 GRANT SELECT (user_id, catalog_id, member_role)
-  ON core.membership TO 'gamed_provision'@'%';
+  ON core.membership TO 'masterd_provision'@'%';
 
-GRANT SELECT ON core.hosts TO 'gamed_provision'@'localhost';
-GRANT SELECT ON core.hosts TO 'gamed_provision'@'%';
+GRANT SELECT ON core.hosts TO 'masterd_provision'@'localhost';
+GRANT SELECT ON core.hosts TO 'masterd_provision'@'%';
 GRANT INSERT (host_id, display_name, address, control_port,
   core_daemons_supervise, agent_supervise, heartbeat)
-  ON core.hosts TO 'gamed_provision'@'localhost';
+  ON core.hosts TO 'masterd_provision'@'localhost';
 GRANT INSERT (host_id, display_name, address, control_port,
   core_daemons_supervise, agent_supervise, heartbeat)
-  ON core.hosts TO 'gamed_provision'@'%';
+  ON core.hosts TO 'masterd_provision'@'%';
 GRANT UPDATE (display_name, address, control_port,
   core_daemons_supervise, agent_supervise, heartbeat)
-  ON core.hosts TO 'gamed_provision'@'localhost';
+  ON core.hosts TO 'masterd_provision'@'localhost';
 GRANT UPDATE (display_name, address, control_port,
   core_daemons_supervise, agent_supervise, heartbeat)
-  ON core.hosts TO 'gamed_provision'@'%';
+  ON core.hosts TO 'masterd_provision'@'%';
 
 -- A game config that omits ruleset_name or root_store_location is stopped
 -- by the master. The logging thread records that stop here. The same
 -- insert records supervise and each host start or stop.
 -- actor_user_id stays null, so this grant does not cover that column.
 GRANT INSERT (actor, target, action, outcome)
-  ON core.operator_audit TO 'gamed_provision'@'localhost';
+  ON core.operator_audit TO 'masterd_provision'@'localhost';
 GRANT INSERT (actor, target, action, outcome)
-  ON core.operator_audit TO 'gamed_provision'@'%';
+  ON core.operator_audit TO 'masterd_provision'@'%';
 
 -- The communication daemon reads membership while choosing a game.
 -- This is not applied by core.grant_game_accounts.
@@ -116,7 +116,7 @@ GRANT SELECT ON core.membership TO 'gamed_comm'@'localhost';
 GRANT SELECT ON core.membership TO 'gamed_comm'@'%';
 
 -- A player belief directory is core.users.username.
--- Column SELECT only. gamed_provision does not receive it.
+-- Column SELECT only. masterd_provision does not receive it.
 GRANT SELECT (id, username) ON core.users TO 'gamed_comm'@'localhost';
 GRANT SELECT (id, username) ON core.users TO 'gamed_comm'@'%';
 

@@ -6,7 +6,7 @@
 -- This procedure is what applies them.
 --
 -- SQL SECURITY DEFINER. The definer is colin@localhost.
--- gamed_provision has EXECUTE on this procedure and no GRANT OPTION.
+-- masterd_provision has EXECUTE on this procedure and no GRANT OPTION.
 -- The master creates the tables, calls this procedure, and skips
 -- every GRANT line. Run it once for a database created before that
 -- call, after its tables exist.
@@ -113,7 +113,7 @@ BEGIN
           p_database, '`.agent TO ''gameweb''@''', host_name, '''')
         WHEN 16 THEN CONCAT(
           'GRANT SELECT, INSERT, DELETE ON `', p_database,
-          '`.agent TO ''gamed_provision''@''', host_name, '''')
+          '`.agent TO ''masterd_provision''@''', host_name, '''')
         WHEN 17 THEN CONCAT(
           'GRANT SELECT ON `', p_database,
           '`.player_profile TO ''gamed_comm''@''', host_name, '''')
@@ -137,7 +137,7 @@ BEGIN
           '`.worker_slot TO ''gameweb''@''', host_name, '''')
         WHEN 24 THEN CONCAT(
           'GRANT SELECT, INSERT, DELETE ON `', p_database,
-          '`.agent_profile TO ''gamed_provision''@''', host_name, '''')
+          '`.agent_profile TO ''masterd_provision''@''', host_name, '''')
         WHEN 25 THEN CONCAT(
           'GRANT INSERT ON `', p_database,
           '`.simulation_trace TO ''gamed_sim''@''', host_name, '''')
@@ -221,6 +221,6 @@ END
 DELIMITER ;
 
 GRANT EXECUTE ON PROCEDURE core.grant_game_accounts
-  TO 'gamed_provision'@'localhost';
+  TO 'masterd_provision'@'localhost';
 GRANT EXECUTE ON PROCEDURE core.grant_game_accounts
-  TO 'gamed_provision'@'%';
+  TO 'masterd_provision'@'%';

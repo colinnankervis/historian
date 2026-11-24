@@ -165,14 +165,14 @@ and is not run. The core lines are in `lamp/grant-provision.sql`.
 write them. Its password is in `/etc/gamed/message.cnf`. The sample
 is `message/config/etc-gamed/message.cnf`. Nothing reads it yet.
 `lamp/grant-message.sql` is the sample list and is not run.
-Each of `gameweb`, `gamed_provision`, `gamed_comm`, `gamed_sim`,
+Each of `gameweb`, `masterd_provision`, `gamed_comm`, `gamed_sim`,
 `gamed_agent`, and `gamed_message` also
 exists at `@%`. `@localhost` is the socket and `@%` is TCP.
 `lamp/account-hosts.sql` copies the password and grants
-`gamed_provision` its schema privileges on both rows.
+`masterd_provision` its schema privileges on both rows.
 `core.grant_game_accounts` grants every privilege in the lists
 below to both hosts. `EXECUTE` on `core.grant_game_accounts` and
-`core.remove_game_row` is granted to `gamed_provision` at both
+`core.remove_game_row` is granted to `masterd_provision` at both
 hosts. `SELECT` on `core.membership` is granted to `gamed_comm`
 at both hosts.
 
@@ -181,7 +181,7 @@ The privilege lists stay in `lamp/grant-gameweb-active.sql`,
 `lamp/grant-sim.sql`, `lamp/grant-agent.sql`, `lamp/grant-message.sql`, and the `GRANT` tail of
 `lamp/bootstrap-game.sql`. Their sample database
 name is `game_alpha`. `core.grant_game_accounts` applies them. The
-procedure takes the catalog `database_name`. `gamed_provision` has
+procedure takes the catalog `database_name`. `masterd_provision` has
 `EXECUTE` on that procedure and no `GRANT OPTION`. It may insert
 `core.operator_audit` (`actor`, `target`, `action`, `outcome`) when
 a game config omits `ruleset_name` or `root_store_location`, and
@@ -192,7 +192,7 @@ it marks the catalog row ready. A database created before that call
 was granted by running the procedure once for its database name.
 After the master drops a database it calls `core.remove_game_row`,
 which deletes one `destroy-requested` catalog row and does not drop
-the database. `gamed_provision` has `EXECUTE` on that procedure and
+the database. `masterd_provision` has `EXECUTE` on that procedure and
 no `DELETE` on `core.catalog`.
 
 Join
