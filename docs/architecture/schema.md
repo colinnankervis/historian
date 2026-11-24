@@ -271,10 +271,21 @@ Admin log. One row when a shared ring's sticky high-water crosses
 `region_name` is `session-N`, `comm-to-message`, `message-to-comm`,
 `worker-N-in`, or `worker-N-out`. `current_occ` is the depth at
 the sample. `max_occ` is the sticky high-water. `threshold_pct`
-is the step just crossed. `gamed_sim`, `gamed_comm`, `gamed_message`,
-and `gamed_agent` insert. `gameweb` selects. A new game gets the
-table from the master. `lamp/migrate-admin-log.sql` adds it to a
-game that already exists.
+is the step just crossed. Those three are NULL on a
+garbage-collection row. `agenthost` also writes `worker-N-gc` when
+that worker's `gc_count` increases. A worker that stays at 0
+collections writes nothing. `gc_count` is the count after the
+sample. A jump greater than 1 means more than one collection fell
+between reads, and `gc_pause_ns` is only the latest pause, in
+nanoseconds. `gc_tasks`, `gc_mailbox_full`, and `gc_bytes` are the
+counters at that sample (`tasks_completed`, `mailbox_full`,
+`bytes_since_ready`). Those five are NULL on a ring row.
+`mailbox_full` does not insert a row by itself. `gamed_sim`,
+`gamed_comm`, `gamed_message`, and `gamed_agent` insert. `gameweb`
+selects. A new game gets the table from the master.
+`lamp/migrate-admin-log.sql` adds it to a game that already exists.
+`lamp/migrate-admin-gc.sql` makes the occupancy columns nullable
+and adds the five GC columns on a game that already has the table.
 
 Privileges
 ----------
@@ -326,10 +337,10 @@ Those selects omit `key_hash`. It inserts `agent_log`
 `command`, `target`, `comment`, `outcome`). It selects
 `database_name`, `game_name`, and `config_name` on
 `core.catalog`. The master inserts `core.operator_audit`
-through `gamed_provision`. The plane host does not. The
+through `masterd_provision`. The plane host does not. The
 communication, simulation, and agent accounts write their own logs
 and read what their job requires. They do not advance the catalog.
-`gameweb`, `gamed_provision`, `gamed_comm`, `gamed_sim`,
+`gameweb`, `masterd_provision`, `gamed_comm`, `gamed_sim`,
 `gamed_agent`, and `gamed_message` each
 exist at `@localhost` and at `@%`. The privileges in this section
 are the same on both rows. `@localhost` is the socket. `@%` is TCP.

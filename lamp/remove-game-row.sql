@@ -3,7 +3,7 @@
 -- replace the master's DROP DATABASE.
 --
 -- SQL SECURITY DEFINER. The definer is colin@localhost.
--- gamed_provision has EXECUTE and no DELETE on core.catalog.
+-- masterd_provision has EXECUTE and no DELETE on core.catalog.
 -- The row must be destroy-requested with opcode delete, and the
 -- named database must already be gone. Membership follows the row.
 -- This procedure does not create or drop a database, grant, or
@@ -72,6 +72,6 @@ END
 DELIMITER ;
 
 GRANT EXECUTE ON PROCEDURE core.remove_game_row
-  TO 'gamed_provision'@'localhost';
+  TO 'masterd_provision'@'localhost';
 GRANT EXECUTE ON PROCEDURE core.remove_game_row
-  TO 'gamed_provision'@'%';
+  TO 'masterd_provision'@'%';

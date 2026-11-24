@@ -133,8 +133,11 @@ is the body. Both are blank when the row names no unit. The message
 log sits after that card and before the simulation log. Its columns
 are When, Kind, Team,
 and Detail. The admin log card is last, under the simulation trace.
-Its columns are When, Process, Region, Current, Max, and Threshold.
-A failed select says `This log is not available.`
+Its columns are When, Process, Region, Current, Max, Threshold,
+Collections, Pause ms, Tasks, Mailbox, and Bytes. A ring row leaves
+the last five blank. A GC row leaves Current, Max, and Threshold
+blank. Pause ms is `gc_pause_ns` divided by one million, up to three
+decimal places. A failed select says `This log is not available.`
 The active-player list does not include the key hash. The
 agent-host card sits between active players and active agents. Its slots table is every
 `worker_slot` row, empty cells included. Its castes table is every
@@ -147,7 +150,7 @@ it does not read `communication_log`. `gameweb`
 selects these rows and does not write the log tables. The log
 selects are the privilege list in `lamp/grant-gameweb-logs.sql`.
 `caste` and `worker_slot` are selected by the same procedure.
-`core.grant_game_accounts` applies it. `gamed_provision` has
+`core.grant_game_accounts` applies it. `masterd_provision` has
 `EXECUTE` on that procedure and no `GRANT OPTION`. Each card
 runs its `SELECT` on that request. An empty table is the text
 `No rows.` A running simulation or agent daemon inserts again

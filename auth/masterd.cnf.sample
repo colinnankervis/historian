@@ -1,7 +1,7 @@
-# Provisioning credential. Copy to /etc/gamed/gamed.cnf
+# Provisioning credential. Copy to /etc/gamed/masterd.cnf
 # mode 0400, owner gamed. Never pass the password on the command line.
 
 [client]
 host=10.0.0.8
-user=gamed_provision
+user=masterd_provision
 password=replace-me

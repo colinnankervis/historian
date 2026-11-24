@@ -355,14 +355,21 @@ CREATE TABLE IF NOT EXISTS message_log (
 ) ENGINE=InnoDB;
 
 -- Sticky ring high-water. One row when a threshold is crossed.
+-- A worker-N-gc row leaves the occupancy columns NULL.
 -- lamp/migrate-admin-log.sql creates this on a game that already exists.
+-- lamp/migrate-admin-gc.sql adds the GC columns to that game.
 CREATE TABLE IF NOT EXISTS admin_log (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   process_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   region_name VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  current_occ INT UNSIGNED NOT NULL,
-  max_occ INT UNSIGNED NOT NULL,
-  threshold_pct TINYINT UNSIGNED NOT NULL,
+  current_occ INT UNSIGNED NULL DEFAULT NULL,
+  max_occ INT UNSIGNED NULL DEFAULT NULL,
+  threshold_pct TINYINT UNSIGNED NULL DEFAULT NULL,
+  gc_count BIGINT UNSIGNED NULL DEFAULT NULL,
+  gc_pause_ns BIGINT UNSIGNED NULL DEFAULT NULL,
+  gc_tasks BIGINT UNSIGNED NULL DEFAULT NULL,
+  gc_mailbox_full BIGINT UNSIGNED NULL DEFAULT NULL,
+  gc_bytes BIGINT UNSIGNED NULL DEFAULT NULL,
   logged_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   PRIMARY KEY (id),
   KEY admin_log_region (process_name, region_name, logged_at)

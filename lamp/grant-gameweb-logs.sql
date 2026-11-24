@@ -18,7 +18,7 @@
 -- message_log is the message process fan-out log. gameweb selects it.
 -- game_alpha is the sample name. This file is the privilege list.
 -- core.grant_game_accounts applies it to the catalog database_name.
--- gamed_provision has EXECUTE on that procedure and no GRANT OPTION.
+-- masterd_provision has EXECUTE on that procedure and no GRANT OPTION.
 -- The master skips every GRANT line.
 
 GRANT SELECT (id, user_id, expires_at, non_expiring, created_at)

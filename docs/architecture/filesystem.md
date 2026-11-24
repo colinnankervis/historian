@@ -30,7 +30,7 @@ the listener address. The panel's path is `MASTER_CONF` in
 All four are mode `0400`. `gamed_sim` inserts
 `simulation_log` and `simulation_trace`. `gamed_agent` inserts
 `agent_log`. The master inserts `core.operator_audit` through
-`gamed_provision`.
+`masterd_provision`.
 
 In each of those credential files, `host=localhost` selects the
 socket account. An IP in `host` selects the TCP account, the same
