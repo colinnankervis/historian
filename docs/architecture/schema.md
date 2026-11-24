@@ -325,7 +325,7 @@ and `team_member`. `gameweb` selects `caste` and
 `agent_name`, `created_at`, and `updated_at` on `agent_profile`.
 `gamed_comm` and `gamed_message` may `SELECT` `team` and
 `team_member`. `gamed_message` does not write them.
-Registration reads `id` and `agent_id` on `caste`, and `worker_name`,
+Registration reads `id`, `agent_id`, and `display_name` on `caste`, and `worker_name`,
 `slot`, `caste_id`, and `script` on `worker_slot`. It does not write
 either table. It does not read a `family` table or `family_actor`.
 `gamed_sim` inserts `admin_log` and does not select it. `gamed_agent` selects `id`,

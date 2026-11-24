@@ -157,7 +157,7 @@ BEGIN
           'GRANT SELECT, INSERT, UPDATE, DELETE ON `', p_database,
           '`.worker_slot TO ''gamed_agent''@''', host_name, '''')
         WHEN 31 THEN CONCAT(
-          'GRANT SELECT (id, agent_id) ON `', p_database,
+          'GRANT SELECT (id, agent_id, display_name) ON `', p_database,
           '`.caste TO ''gamed_comm''@''', host_name, '''')
         WHEN 32 THEN CONCAT(
           'GRANT SELECT (worker_name, slot, caste_id, script) ON `', p_database,
