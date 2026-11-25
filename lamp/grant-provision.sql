@@ -120,6 +120,11 @@ GRANT SELECT ON core.membership TO 'gamed_comm'@'%';
 GRANT SELECT (id, username) ON core.users TO 'gamed_comm'@'localhost';
 GRANT SELECT (id, username) ON core.users TO 'gamed_comm'@'%';
 
+-- The daemon loads this once, before accept. A listed address is
+-- not under the per-address handshake cap. Column SELECT only.
+GRANT SELECT (address) ON core.hosts TO 'gamed_comm'@'localhost';
+GRANT SELECT (address) ON core.hosts TO 'gamed_comm'@'%';
+
 -- The master writes supervise and each host start or stop on the
 -- provisioning connection above. The plane host does not write
 -- this table. It reads the catalog database name when agenthost.conf

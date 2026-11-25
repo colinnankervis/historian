@@ -170,7 +170,8 @@ and the display columns of
 and `worker_name`, `slot`, `caste_id`, and `script` on `worker_slot`.
 It does not write either table. It inserts
 `communication_log`, including `agent_id`. There is no `family_id`. `SELECT` on `core.membership` for `gamed_comm`
-is granted by `lamp/grant-provision.sql`. `gamed_sim` may
+is granted by `lamp/grant-provision.sql`. The same file grants
+`gamed_comm` `SELECT` (`address`) on `core.hosts`. `gamed_sim` may
 insert `simulation_log` and `simulation_trace`. Its password is in `/etc/gamed/sim.cnf`.
 `lamp/grant-sim.sql` is the sample list and is not run. `gamed_agent`
 selects `id`, `agent_name`, and `config_name` on `agent`, and has `SELECT`, `INSERT`, `UPDATE`,
@@ -194,7 +195,8 @@ exists at `@%`. `@localhost` is the socket and `@%` is TCP.
 below to both hosts. `EXECUTE` on `core.grant_game_accounts` and
 `core.remove_game_row` is granted to `masterd_provision` at both
 hosts. `SELECT` on `core.membership` is granted to `gamed_comm`
-at both hosts.
+at both hosts. `SELECT` (`address`) on `core.hosts` is granted to
+`gamed_comm` at both hosts from the same file.
 
 The privilege lists stay in `lamp/grant-gameweb-active.sql`,
 `lamp/grant-gameweb-logs.sql`, `lamp/grant-comm.sql`,
