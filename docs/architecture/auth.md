@@ -17,7 +17,11 @@ Web session
 -----------
 
 A browser cookie keeps the board and the profile available. It never
-crosses to a daemon. Cookie expiry only ends the web session.
+crosses to a daemon. Cookie expiry only ends the web session. A failed
+sign-in writes action `login` with outcome `unknown_user` or
+`bad_password`, and `ip` from `REMOTE_ADDR` when that value is an IP
+address. A success stores `ip` on the existing `ok` row. A form or
+CSRF failure does not write a row. The page text is unchanged.
 
 Signup
 ------
@@ -80,8 +84,16 @@ lines ending in LF, and nothing else:
 The key line is `bin2hex` of the 32 raw bytes. It is not the SHA-256
 stored in the table. The client hex-decodes that line and sends those
 32 bytes on the game port. This body is not a `proto_frame`. An audit
-row records the user id and `catalog.game_name`. It does not record the
-password, the raw key, or the hash.
+row records action `join`, the outcome, and `ip` from `REMOTE_ADDR`
+when that value is an IP address. It does not record the password,
+the raw key, the hash, or a forwarded-for header. Success is outcome
+`ok`, inside the key transaction, with the user id and
+`catalog.game_name`. A denial is its own insert. If that insert fails,
+the public line is unchanged. Shape failure is `bad_request`, with
+actor and target `-`. Unknown user is `unknown_user`, with a null
+user id. Bad password is `bad_password`. No catalog row is `no_game`.
+No membership is `not_a_member`. A catalog row that fails state,
+opcode, or port is `not_ready`. An internal failure is `error`.
 
 Game list
 ---------
@@ -99,6 +111,14 @@ same acceptance rules as `POST /join.php`. A bad field is `400` and
 the single line `bad request`. An unknown user or a bad password is
 `403` and the single line `denied`. A missing user still runs
 `password_verify` on a dummy hash. The password is not recorded.
+A shape failure writes action `games`, outcome `bad_request`. An
+unknown user writes `unknown_user`. A bad password writes
+`bad_password`. The row stores `ip` the same way join does. A
+good password writes action `games`, outcome `ok`, and a blank
+target, whether or not the list names a game. `join.php` writes
+the later row when it is called. The public lines stay
+`bad request` and `denied`. An empty list stays `200` with an
+empty body.
 
 Success is `200`, `Content-Type: text/plain; charset=utf-8`. The
 body is zero or more LF-terminated lines and nothing else. Each
@@ -183,7 +203,7 @@ The privilege lists stay in `lamp/grant-gameweb-active.sql`,
 name is `game_alpha`. `core.grant_game_accounts` applies them. The
 procedure takes the catalog `database_name`. `masterd_provision` has
 `EXECUTE` on that procedure and no `GRANT OPTION`. It may insert
-`core.operator_audit` (`actor`, `target`, `action`, `outcome`) when
+`core.operator_audit` (`actor`, `target`, `action`, `outcome`, with `ip` left null) when
 a game config omits `ruleset_name` or `root_store_location`, and
 for `supervise` and each host start or stop. The master keeps
 `CREATE TABLE`. It has no `GRANT OPTION` and skips every `GRANT`
@@ -209,7 +229,9 @@ The communication daemon hashes the presented key, finds the
 unexpired row, and compares in a length-safe way. It re-reads
 membership in `core` and attaches the role it found. On success it
 speaks first, with a view HELLO filled from that row. On failure it
-logs the denial and closes the connection. There is no error body.
+logs the denial, with the peer address and the same cause already
+printed on stderr, and closes the connection. There is no error body.
+Stderr lines stay.
 
 A hint from PHP to the master is not authorization. The row is the
 authorization.

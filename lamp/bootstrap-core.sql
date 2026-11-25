@@ -155,6 +155,7 @@ CREATE TABLE operator_audit (
   target VARCHAR(64) NOT NULL,
   action VARCHAR(32) NOT NULL,
   outcome VARCHAR(32) NOT NULL,
+  ip VARCHAR(45) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY operator_audit_actor (actor_user_id),

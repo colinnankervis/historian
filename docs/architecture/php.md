@@ -122,7 +122,10 @@ Logs
 ----
 
 The Logs item on the rail is for an application admin. The pane
-shows `operator_audit` in a scroller. Below it, a game selector
+shows `operator_audit` in a scroller. Its columns are When, Actor,
+Action, Outcome, Target, and IP. IP is blank when the row has no
+address. The communication card columns are When, Kind, User, Agent,
+Reason, and IP. Below the operator audit, a game selector
 fills a bento of that game's active players, agent host, active
 agents, communication log, agent log, agent error log, message log,
 and simulation log, each in a scroller. The agent error log sits
