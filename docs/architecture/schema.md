@@ -76,14 +76,24 @@ write this table. MySQL is read at login and is not in the game loop.
 
 In-game board and private messages.
 
-Communication log. Event kind, an optional user id, and an optional
-agent id. There is no `family_id`. The kinds are `request`,
+Communication log. Event kind, an optional user id, an optional
+agent id, an optional peer address, and an optional reason. There is
+no `family_id`. The kinds are `request`,
 `connection`, `disconnection`, `denial`, `disconnect_client`,
 `disconnect_idle`, `disconnect_expiry`, `disconnect_second_login`,
-`disconnect_error`, and `disconnect_kick`. A denial before a match
-has no user id and no agent id. An agent event
-stores `agent.id` and leaves `user_id` null. That id is not a
-`core.users` id. Deleting the agent sets `agent_id` null. The
+`disconnect_error`, and `disconnect_kick`. `ip` is the dotted address
+when the peer can be named, and null otherwise. `reason` is null, or
+one of `timeout`, `short read`, `bad magic`, `bad version`, `bad type`,
+`bad size`, `bad reserved`, `unknown key`, `non-expiring`, `expired`,
+`database down`, `not a member`, `team membership`, `agent id`,
+`server full`, and `caste`. A denial before a key matches has no user
+id and no agent id. A player key that matched stores `user_id`. An
+agent key that matched stores `agent.id` and leaves `user_id` null.
+That id is not a `core.users` id. A full table before a thread is a
+`denial` with reason `server full`. A full table after a match is a
+`disconnection` with that same reason. `disconnect_error` stores
+reason `caste` when registration refused the caste. Other disconnect
+kinds leave `reason` null. Deleting the agent sets `agent_id` null. The
 foreign key is added after `agent` exists. A denial
 row has no key and no hash.
 
