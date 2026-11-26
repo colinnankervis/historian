@@ -111,35 +111,138 @@ The shared columns are `sim_tick`, `generation`, `world_version`,
 `event_kind`, optional `actor_id`, optional `caste_id`, `action`,
 optional `action_id`, optional `target`, optional `target_id`,
 optional `target_kind`, optional `target_actor_id`, optional
-`entity_id`, optional `entity_kind`, optional `x` and `y`,
-optional `amount`, optional `source`, optional `old_value`,
-`new_value`, and `detail`, `outcome`, `log_rank` from 1 to 100,
-and `created_at`. `generation` is the world's generation counter
-at the moment the event is stamped. `world_version` stays the
-world counter. `actor_id` is the mind on a birth or a death, and
-the causer on other rows. The log
-page joins a `core.users` id to the player and an id in the
-agent-actor range to `agent`. `target` is the short label the
-log page shows. `target_id`
-is the numeric id when the event has one. `target_kind` is the
-ruleset designation of that target (`10` deer, `11` meat, `20`
-hall, `30` body) and is null when the row has no entity target.
-`target_actor_id` is the other body's mind and stays null until a
-row has one. `action` is the short word (`start`, `stop`, `deposit`,
-`rejected`). `outcome` is `ok` unless the event carries another
-word. Birth, death, and a game-master destroy fill `caste_id`,
-`entity_kind`, `x`, `y`, `amount`, and `source` when the fact has
-them. `source` is `gm`, `world`, or `agent`. A harvest or a deposit fills
-`amount`, `entity_kind`, the source body in `entity_id`, and the
-destination body in `target_id`, with `source` `agent`. A terrain
-edit is `command_accepted` with detail `terrain`, the cell, and
-the new terrain in `amount`. `first_contact` is one row per caste
-and entity kind, the first time a minded body of that caste is
-published a view that contains the kind. A painted hall or carcass
-does not emit it by itself. Nothing emits `battle` or `season`
-yet. A live game needs the ALTER in
+`entity_id`, optional `entity_kind`, optional `resource_kind`,
+optional `x` and `y`, optional `amount`, optional `source`,
+optional `old_value`, `new_value`, and `detail`, `outcome`,
+`log_rank` from 1 to 100, and `created_at`. `resource_kind` is
+part of this contract. The CREATE strings include it. A live game
+needs the ALTER in `simulation/docs/architecture/agent-spawn.md`
+before an insert names the column. `generation`
+is the world's generation counter at the moment the event is
+stamped. `world_version` stays the world counter. The log page
+joins a `core.users` id to the player and an id in the
+agent-actor range to `agent`. Rank and the entity filter do not
+change the roles below. `simulation_log` and `simulation_trace`
+are the same record.
+
+Designations are `10` deer corpse, `11` meat, `20` hall, `30`
+player, `31` dead player, `40` unit, `41` dead unit, and `50`
+living deer. `30` is the player. `40` is the unit, the agent body.
+Kind `50` is living and kind `10` is the corpse. A separate living
+flag is not stored.
+
+`event_kind` and `action` are the verb. `action` is the short word
+the logger writes (`start`, `stop`, `harvest`, `deposit`,
+`withdraw`, `rejected`, `contact`). `action_id` is the wire opcode
+when the write is a command, and null when it is not. `detail` is
+the ruleset's short word. `source` is the writer class: `world`,
+`agent`, or `gm`. `actor_id` is the mind, and is null for the
+world. The writer is not a cognitive subject. `outcome` is `ok`
+when the condition held. A refused harvest or deposit is
+`command_rejected`. It keeps `action_id` and puts the failure word
+in `outcome`. It does not repeat the flow's bases, change a
+quantity, or write an existence row. The view result is the token
+the agent hears. The row does not store the predicate. The ruleset
+does.
+
+`entity_id` and `target_id` are bodies. `entity_kind` is the
+primary body's designation. `target_kind` is the other body's
+designation, and is null when the row has no target. No target
+means `target_id` is null. `target_actor_id` is that body's mind,
+and is null when it has none. A write by a unit or a player
+includes that body in `entity_id` or `target_id`. The mind and
+the body are different numbers. The trace matches the raw ids.
+`caste_id` on a unit's write is that unit's caste. A player and a
+fixture leave it null. `x` and `y` are the writer's cell when the
+write has one. The `target` text is the label the logger writes.
+It prints `target_id` when that id is set. Birth has no target,
+and the logger reprints `entity_id` into the text.
+
+A transfer leaves `entity_id` and enters `target_id`.
+`resource_kind` is that designation. `amount` is the quantity.
+The corpse is a quantity pile and uses `old_value` and
+`new_value`. The hall is a container of bodies. It is not a
+quantity pile. A body appearing or vanishing is its own
+`entity_created` or `entity_destroyed` row. A transfer does not
+destroy the body. `resource_kind` is null on a pure existence
+row, and `entity_kind` is that body's designation. Vitals stay
+in `new_value` on `vitals_change`. They are not a
+`resource_kind`. `proto_action.target_id` is the command
+argument. It is not this column. A harvest command names the
+corpse. A deposit command names the carried item. A withdraw
+command names an item in another entity's inventory.
+
+The deer chain is the canonical flow. A deer appears as
+`entity_created`, `source` `world`, no mind, entity the deer,
+`entity_kind` `50`. A blow stores the hunter's mind, entity the
+hunter's body, target the deer, and no `resource_kind`. A paired
+`vitals_change` carries the deer's new vitals. Death stores the
+killer's mind, entity the killer's body, target the victim, and
+`target_actor_id` as the mind being removed. `target_kind` is the
+corpse designation. The object id stays. Kind `50` becomes `10`,
+kind `40` becomes `41`, and kind `30` becomes `31`. A cut is
+`harvest`: the harvester's mind, entity the corpse, target the
+harvester's body, `entity_kind` `10`, `resource_kind` `11`,
+amount 1, and the corpse quantity in `old_value` and `new_value`.
+The meat appears as `entity_created`, entity the meat, target the
+harvester's body, `entity_kind` `11`, and `resource_kind` null.
+The corpse, at quantity 0, is `entity_destroyed`: the harvester's
+mind, entity the harvester's body, target the corpse. A deposit
+stores entity the depositor's body, target the hall,
+`resource_kind` `11`, and amount 1. The meat moves into the hall
+inventory and stays a body. It can later be dropped, picked up,
+or withdrawn. A withdraw stores entity the container, target the
+withdrawer's body, and that item's `resource_kind`. The container
+is a hall, a dead player, or a dead unit. Pickup and drop are
+`inventory_change` rows, and the actor's body is on the row. They
+are not this score. A refused cut is the thin `command_rejected`
+row. Hunger and thirst are `vitals_change`, `source` `world`,
+entity the body, and no target. Eat and drink destroy the
+consumed body, entity the eater's body and target the item, and
+write a paired `vitals_change`. The same shape covers a later
+wood cut and a construction that consumes bodies and writes
+`entity_created` for the built object.
+
+`first_contact` is not a flow. It is one row per caste and
+designation seen, the first time a minded unit of that caste has
+that designation inside its 9×9. The watcher is the primary body:
+its mind, its body, its designation, its caste, and its cell. The
+body seen is the target: `target_id`, `target_kind`, and
+`target_actor_id` when that body has a mind. `target_kind` is the
+belief key. `resource_kind` is null. A unit that sees itself
+stores itself as the target. A player contact stores the player
+as the target and leaves the watcher's `entity_kind` as unit
+`40`. A hall or a deer leaves `target_actor_id` null. A player is
+not a watcher. A painted hall or carcass does not emit a row by
+itself. A second body of a designation that caste has already
+seen writes nothing. The seen cell is not stored. The pairs are
+forgotten when the process loads a world. `action` is `contact`,
+`action_id` is null, `detail` is `contact`, and `source` is
+`world`.
+
+Trace mode keeps `0`, `1`, or `2` in `target_id`. The target text
+is `off`, `on`, or `entity`. The logging thread filters on the
+number. Trace target keeps the filter id in `target_id`. Both are
+debug utilities. A move is a direction step, and its journal
+`target_id` is null. A game-master birth keeps `source` `gm`,
+`actor_id` as the new mind, and `entity_id` as the new body, with
+no target. The birth command row leaves `target_id` null. Caste
+is `caste_id` on the birth fact. A create command leaves
+`target_id` null. The new body and its designation are the
+`entity_created` row. A game-master death uses the death row
+above, with the GM player as the killer. A corpse, kind `31` or
+`41`, is offered nothing. Destroying that corpse disconnects a
+logged-in player. The result of that destroy keeps the account
+id, and the log row keeps it too. A game-master destroy may also
+delete a living `30` or `40`. That is map cleaning. A simulation
+death of a living body does not use destroy. The destroy row
+stores the actor's mind, the actor's body, and the deleted object
+as the target. Each held id is its own row. A terrain edit is
+`command_accepted` with detail `terrain`, the cell, and the new
+terrain in `amount`. Its `target_id` is null. Nothing emits
+`battle` or `season` yet. A live game needs the ALTER in
 `simulation/docs/architecture/agent-spawn.md` before the new
-binary inserts a row.
+binary inserts a row. That ALTER adds `resource_kind`. The CREATE strings include it for a new game.
 
 `event_kind` on both tables is `world_start`, `world_stop`,
 `session_start`, `session_stop`, `season`, `battle`,
@@ -167,8 +270,9 @@ There is no foreign key on either column. The index is `(actor_id, sim_tick)`.
 `worker`, `think`, or `log_drop`. `command` is the small return
 code on a think row and null on the others. `target` is a short
 name or object id. `target_kind` is the ruleset designation of
-that object (`10` deer, `11` meat, `20` hall, `30` body) and is
-null when the target is not an entity in the published view. A
+that object (`10` deer corpse, `11` meat, `20` hall, `30` player,
+`31` dead player, `40` unit, `41` dead unit, `50` living deer)
+and is null when the target is not an entity in the published view. A
 host row and a worker row leave it null. `comment` is the remark.
 `agent_id` references `agent(id)` and is
 set null when that agent row is deleted. `agent_log` has

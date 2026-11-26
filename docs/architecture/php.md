@@ -126,23 +126,30 @@ shows `operator_audit` in a scroller. Its columns are When, Actor,
 Action, Outcome, Target, and IP. IP is blank when the row has no
 address. The communication card columns are When, Kind, User, Agent,
 Reason, and IP. Below the operator audit, a game selector
-fills a bento of that game's active players, agent host, active
-agents, communication log, agent log, agent error log, message log,
-and simulation log, each in a scroller. The agent error log sits
-after the agent log and before the message log. Its columns are
-When, Tick, Gen, World, Ver, Agent, Caste, Actor, Entity, Kind,
-Action, Target, Comment, and Outcome. Actor is the mind and Entity
-is the body. Both are blank when the row names no unit. The message
-log sits after that card and before the simulation log. Its columns
-are When, Kind, Team,
-and Detail. The admin log card is last, under the simulation trace.
+fills a bento of that game's active players, active agents,
+communication log, agent host, agent log, simulation log, and
+simulation trace, each in a scroller. The agent error log and the message log
+sit under the simulation trace, and the admin log is last. The
+agent error log columns are When, Tick, Gen, World, Ver, Agent,
+Caste, Actor, Entity, Kind, Action, Target, Comment, and Outcome.
+Actor is the mind and Entity is the body. Both are blank when the
+row names no unit. The message log columns are When, Kind, Team,
+and Detail. The simulation log columns are When, Tick, Generation,
+World, Actor, Entity, Resource, Action, Target, Kind, and Outcome. The
+simulation trace card uses those columns and adds Rank at the end.
+Action and Target come from the `action` and `target` columns. A
+numeric target with kind `10`, `11`, `20`, `30`, `31`, `40`, or
+`41` is labeled deer, meat, hall, player, dead-player, unit, or
+dead-unit plus that id. A player object id that joins
+`core.users` shows the username instead. The
+admin log card is last.
 Its columns are When, Process, Region, Current, Max, Threshold,
 Collections, Pause ms, Tasks, Mailbox, and Bytes. A ring row leaves
 the last five blank. A GC row leaves Current, Max, and Threshold
 blank. Pause ms is `gc_pause_ns` divided by one million, up to three
 decimal places. A failed select says `This log is not available.`
 The active-player list does not include the key hash. The
-agent-host card sits between active players and active agents. Its slots table is every
+agent-host card sits under the communication log. Its slots table is every
 `worker_slot` row, empty cells included. Its castes table is every
 `caste` row. A placed caste shows its worker and slot. An unplaced
 caste leaves those blank. The active-agents card is the occupied
