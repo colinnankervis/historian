@@ -35,8 +35,10 @@ The simulation log should record, at minimum:
 - entity birth and death (entity_id, actor_id if assigned, caste_id / genome id, location, sim_tick, world_version),
 - notable world changes (terrain, inventory visible to others, hall creation or destruction),
 - order issuance and resolution (order id, compulsion level, target caste, outcome),
-- first-contact or tech-unlock events that make a new belief key legal,
+- first-contact or tech-unlock events that make a new belief key legal (the first-contact key is `simulation_log.target_kind`, the designation seen),
 - any fitness-relevant counters the ruleset already tracks (resources delivered, damage dealt/received, time-in-role).
+
+A delivered resource is `resource_kind` and `amount` on the rank-3 flow row. The meat's existence row is not that score. The column roles are `historian/docs/architecture/schema.md`.
 
 These rows let the offline evolution thread reconstruct the history it needs without querying the live simulation.
 
