@@ -193,7 +193,7 @@ stores entity the depositor's body, target the hall,
 inventory and stays a body. It can later be dropped, picked up,
 or withdrawn. A withdraw stores entity the container, target the
 withdrawer's body, and that item's `resource_kind`. The container
-is a hall, a dead player, or a dead unit. Pickup and drop are
+is a hall, a bag, a living or dead player, or a living or dead unit. Pickup and drop are
 `inventory_change` rows, and the actor's body is on the row. They
 are not this score. A refused cut is the thin `command_rejected`
 row. Hunger and thirst are `vitals_change`, `source` `world`,
