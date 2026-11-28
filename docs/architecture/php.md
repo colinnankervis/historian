@@ -138,7 +138,7 @@ and Detail. The simulation log columns are When, Tick, Generation,
 World, Actor, Entity, Resource, Action, Target, Kind, and Outcome. The
 simulation trace card uses those columns and adds Rank at the end.
 Action and Target come from the `action` and `target` columns. A
-numeric target with kind `10`, `11`, `20`, `30`, `31`, `40`, or
+numeric target with kind `51`, `11`, `20`, `30`, `31`, `40`, or
 `41` is labeled deer, meat, hall, player, dead-player, unit, or
 dead-unit plus that id. A player object id that joins
 `core.users` shows the username instead. The

@@ -125,10 +125,10 @@ agent-actor range to `agent`. Rank and the entity filter do not
 change the roles below. `simulation_log` and `simulation_trace`
 are the same record.
 
-Designations are `10` deer corpse, `11` meat, `20` hall, `30`
+Designations are `51` deer corpse, `11` meat, `20` hall, `30`
 player, `31` dead player, `40` unit, `41` dead unit, and `50`
 living deer. `30` is the player. `40` is the unit, the agent body.
-Kind `50` is living and kind `10` is the corpse. A separate living
+Kind `50` is living and kind `51` is the corpse. A separate living
 flag is not stored.
 
 `event_kind` and `action` are the verb. `action` is the short word
@@ -179,10 +179,10 @@ hunter's body, target the deer, and no `resource_kind`. A paired
 `vitals_change` carries the deer's new vitals. Death stores the
 killer's mind, entity the killer's body, target the victim, and
 `target_actor_id` as the mind being removed. `target_kind` is the
-corpse designation. The object id stays. Kind `50` becomes `10`,
+corpse designation. The object id stays. Kind `50` becomes `51`,
 kind `40` becomes `41`, and kind `30` becomes `31`. A cut is
 `harvest`: the harvester's mind, entity the corpse, target the
-harvester's body, `entity_kind` `10`, `resource_kind` `11`,
+harvester's body, `entity_kind` `51`, `resource_kind` `11`,
 amount 1, and the corpse quantity in `old_value` and `new_value`.
 The meat appears as `entity_created`, entity the meat, target the
 harvester's body, `entity_kind` `11`, and `resource_kind` null.
@@ -270,7 +270,7 @@ There is no foreign key on either column. The index is `(actor_id, sim_tick)`.
 `worker`, `think`, or `log_drop`. `command` is the small return
 code on a think row and null on the others. `target` is a short
 name or object id. `target_kind` is the ruleset designation of
-that object (`10` deer corpse, `11` meat, `20` hall, `30` player,
+that object (`51` deer corpse, `11` meat, `20` hall, `30` player,
 `31` dead player, `40` unit, `41` dead unit, `50` living deer)
 and is null when the target is not an entity in the published view. A
 host row and a worker row leave it null. `comment` is the remark.
