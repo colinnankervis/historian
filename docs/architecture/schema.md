@@ -347,7 +347,7 @@ keeps a login on one team.
 
 There is no `family` table and no `family_actor`. There is no
 family migration. The operator cleans the live database.
-`create-family` and `delete-family` are gone. Wire values 8 and 9
+`create-family` and `delete-family` are gone. Wire values 8, 9, and 13
 stay unused. `create-agent` and `delete-agent` are the only owner
 opcodes. Start-agent, stop-agent, and restart-agent stay 10, 11,
 and 12.
