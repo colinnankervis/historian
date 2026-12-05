@@ -21,7 +21,7 @@ It follows the same pattern as adding players to a game. Deleting a team removes
 
 A new game gets the table from the master's schema and from `lamp/bootstrap-game.sql`. `core.grant_game_accounts` inserts `message_log` for `gamed_message` and selects it for `gameweb`. Do not run `lamp/grant-message.sql`. That file creates a user with a sample password.
 
-After a saved team change, `teams.php` tries catalog opcode `reload-teams` when the game is `ready` and `opcode` is NULL. The master signals the message child. If the host is missing, the opcode is already set, or the frame fails, the team change stays and the page says the message process re-reads on SIGHUP. It does not roll the team change back. A live session whose team vanishes is forced to disconnect by communication.
+A saved team change in `teams.php` is a row in `team` or `team_member`. The pane does not send a control frame. Communication reads the membership at the next login and announces it to message. A socket that is already open keeps the team from that login until it disconnects or a game-master kick or destroy closes it.
 
 Chat (team/world/whisper) rides the same bus; no additional tables are required for the basic cut.
 

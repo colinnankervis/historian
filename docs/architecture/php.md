@@ -98,14 +98,11 @@ clears the opcode, and the page reports that the agent was not
 recorded.
 
 `create-agent` and `delete-agent` may be sent by a game master
-of that game. `reload-teams` may also be sent by that master
-or by an application admin. It is a catalog opcode, not an
-agent opcode. The Teams pane (`teams.php`) creates and deletes
+of that game. The Teams pane (`teams.php`) creates and deletes
 teams and subscribes a player or an agent, at most one team
-per login. After a saved change it tries `reload-teams` when
-the game is ready and `opcode` is NULL. If that frame is not
-sent, the team change stays. The message process re-reads on
-SIGHUP.
+per login. Those are rows in `team` and `team_member`. The pane
+does not send a control frame. A connected login keeps the team
+it had at login until that socket ends.
 A game master edits `agent_profile` (`agent_name`,
 `belief_map`). Loaded castes are written by the agenthost.
 The Logs pane lists the host grid and the occupied placements. There is no
