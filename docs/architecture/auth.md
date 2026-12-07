@@ -277,11 +277,14 @@ type 16 (24 bytes). Script login does not `ENTER` and does not
 write `proto_comp_identity.family_id`.
 
 A player login, after the existing key and membership checks, reads
-`player_profile` for `display_name`. No row yields an empty HELLO
-name. `spawn_len` stays 0, and the simulation uses its first
-enterable cell. The client then keeps the username it typed.
-MySQL is not read again for that session. The belief-map flag is
-not read on this cut.
+`player_profile` for `display_name`, `belief_map`, `spawn_x`, and
+`spawn_y`. No row yields an empty HELLO
+name and no suggestion. `spawn_len` stays 0. When both coordinates
+are set, communication copies them onto the ENTER annex and
+simulation wraps them onto a leaf. A missing row, or either
+coordinate null, leaves the suggestion clear, and an empty annex
+still plants on leaf 0. The client then keeps the username it typed.
+MySQL is not read again for that session.
 
 This file is the handoff. It does not define the view protocol, and
 it does not define control opcodes. Those live in the protocol

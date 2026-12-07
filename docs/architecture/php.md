@@ -111,8 +111,13 @@ Application administrators still create users and send the
 key-generation opcodes. Profile rows are PHP, not opcodes.
 
 The Players pane, for each member of a game the viewer masters,
-edits `player_profile.display_name` and `belief_map`. An empty
+edits `player_profile.display_name`, `belief_map`, `spawn_x`, and
+`spawn_y`. An empty
 display name stores NULL. The Belief Map control writes 0 or 1.
+Default spawn is two inputs, X and Y. Both empty store NULL.
+One filled, or a value that is not a signed 32-bit integer, is a
+form error and writes nothing. Both filled store the integers.
+A spawn with a blank name and belief off still creates the row.
 The username is shown and is not an input.
 
 Logs

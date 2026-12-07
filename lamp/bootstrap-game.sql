@@ -12,8 +12,9 @@
 -- The board and message tables match core. Identity stays in core.users.
 -- key_hash is SHA-256 of the 32 raw key bytes, 64 lowercase hex
 -- characters, no salt. The raw key is not stored.
--- player_profile is the login-time display name and the belief-map
--- flag. It is not live population. agent_profile has no key_hash.
+-- player_profile is the login-time display name, the belief-map
+-- flag, and an optional world-cell suggestion. It is not live
+-- population. agent_profile has no key_hash.
 -- agent.key_hash is the agent authenticator. belief_map 0 is the
 -- viewport. team and team_member are created empty.
 
@@ -41,6 +42,8 @@ CREATE TABLE IF NOT EXISTS player_profile (
   user_id BIGINT UNSIGNED NOT NULL,
   display_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
   belief_map TINYINT(1) NOT NULL DEFAULT 0,
+  spawn_x INT NULL DEFAULT NULL,
+  spawn_y INT NULL DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (user_id),
@@ -49,6 +52,10 @@ CREATE TABLE IF NOT EXISTS player_profile (
     OR display_name REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'
   ),
   CONSTRAINT player_profile_belief_map CHECK (belief_map IN (0, 1)),
+  CONSTRAINT player_profile_spawn_pair CHECK (
+    (spawn_x IS NULL AND spawn_y IS NULL)
+    OR (spawn_x IS NOT NULL AND spawn_y IS NOT NULL)
+  ),
   CONSTRAINT player_profile_user FOREIGN KEY (user_id) REFERENCES core.users (id)
 ) ENGINE=InnoDB;
 

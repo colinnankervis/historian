@@ -66,13 +66,20 @@ The raw key is not stored. `expires_at` is a 24-hour safety net.
 Agents do not use this table.
 
 Player profile. One row per `user_id` when a game master has set
-a display name or turned the belief map on. `display_name` is
+a display name, turned the belief map on, or set a default spawn.
+`display_name` is
 `VARCHAR(32)` `ascii_bin` and may be null. `belief_map` is
 `TINYINT(1) NOT NULL DEFAULT 0`, and the check allows 0 or 1.
-Clear is the viewport. Set is the local belief map. Communication
-reads the flag at login. A missing row is a successful login with an
+Clear is the viewport. Set is the local belief map. `spawn_x` and
+`spawn_y` are `INT NULL`. Both null is no suggestion. Both set is
+one absolute world cell, and a check rejects a pair with only one
+side set. Communication reads the flag and the two coordinates at
+login. A missing row is a successful login with an
 empty HELLO name, and the flag is clear. The simulation does not
 write this table. MySQL is read at login and is not in the game loop.
+A new game gets the columns from the master and from
+`lamp/bootstrap-game.sql`. `lamp/migrate-player-spawn.sql` adds
+them to a game that already has the table.
 
 In-game board and private messages.
 
@@ -430,7 +437,7 @@ creates a game table whose foreign key points at `users`. It may
 `created_at` on `agent`. That select omits `key_hash`.
 `gameweb` may `SELECT`, `INSERT`, and `UPDATE` `player_profile`
 (`user_id`, `display_name`, `belief_map`, `created_at`,
-`updated_at`). It may `SELECT` `agent_profile` and `INSERT` or
+`updated_at`, `spawn_x`, `spawn_y`). It may `SELECT` `agent_profile` and `INSERT` or
 `UPDATE` `agent_id`, `belief_map`, and `agent_name`.
 `gameweb` may `SELECT`, `INSERT`, `UPDATE`, and `DELETE` `team`
 and `team_member`. `gameweb` selects `caste` and
