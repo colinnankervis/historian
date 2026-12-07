@@ -124,7 +124,7 @@ BEGIN
           'GRANT SELECT ON `', p_database,
           '`.caste TO ''gameweb''@''', host_name, '''')
         WHEN 20 THEN CONCAT(
-          'GRANT SELECT, INSERT, UPDATE (user_id, display_name, belief_map, created_at, updated_at) ON `',
+          'GRANT SELECT, INSERT, UPDATE (user_id, display_name, belief_map, created_at, updated_at, spawn_x, spawn_y) ON `',
           p_database, '`.player_profile TO ''gameweb''@''', host_name, '''')
         WHEN 21 THEN CONCAT(
           'GRANT SELECT (agent_id, belief_map, agent_name, created_at, updated_at) ON `',

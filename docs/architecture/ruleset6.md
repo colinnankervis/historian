@@ -2,7 +2,7 @@
 
 ## Phase 2
 
-`spawn_location` is gone from `player_profile` and from `agent_profile`.
+`spawn_location` is gone from `player_profile` and from `agent_profile`. Players have `spawn_x` and `spawn_y`, both `INT NULL`. Both null is no suggestion. Both set is one absolute world cell. A check requires the pair. `agent_profile` has no login location.
 
 `belief_map` is `TINYINT(1) NOT NULL DEFAULT 0` on both, with a check that allows 0 or 1. Clear is the viewport only. Set is the local belief map. A game master, or an application admin, writes it on the same profile form as the display name. The page connects as `gameweb`. Communication reads the column at login. A set flag allocates that login's belief map. A clear flag stays on the viewport path.
 
