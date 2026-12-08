@@ -104,20 +104,20 @@ per login. Those are rows in `team` and `team_member`. The pane
 does not send a control frame. A connected login keeps the team
 it had at login until that socket ends.
 A game master edits `agent_profile` (`agent_name`,
-`belief_map`). Loaded castes are written by the agenthost.
+`team_map`). Loaded castes are written by the agenthost.
 The Logs pane lists the host grid and the occupied placements. There is no
 `family` table and no `family_actor`.
 Application administrators still create users and send the
 key-generation opcodes. Profile rows are PHP, not opcodes.
 
 The Players pane, for each member of a game the viewer masters,
-edits `player_profile.display_name`, `belief_map`, `spawn_x`, and
+edits `player_profile.display_name`, `team_map`, `spawn_x`, and
 `spawn_y`. An empty
-display name stores NULL. The Belief Map control writes 0 or 1.
+display name stores NULL. The Team Map control writes 0 or 1.
 Default spawn is two inputs, X and Y. Both empty store NULL.
 One filled, or a value that is not a signed 32-bit integer, is a
 form error and writes nothing. Both filled store the integers.
-A spawn with a blank name and belief off still creates the row.
+A spawn with a blank name and team map off still creates the row.
 The username is shown and is not an input.
 
 Logs

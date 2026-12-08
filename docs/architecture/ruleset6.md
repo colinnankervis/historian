@@ -4,7 +4,7 @@
 
 `spawn_location` is gone from `player_profile` and from `agent_profile`. Players have `spawn_x` and `spawn_y`, both `INT NULL`. Both null is no suggestion. Both set is one absolute world cell. A check requires the pair. `agent_profile` has no login location.
 
-`belief_map` is `TINYINT(1) NOT NULL DEFAULT 0` on both, with a check that allows 0 or 1. Clear is the viewport only. Set is the local belief map. A game master, or an application admin, writes it on the same profile form as the display name. The page connects as `gameweb`. Communication reads the column at login. A set flag allocates that login's belief map. A clear flag stays on the viewport path.
+`team_map` is `TINYINT(1) NOT NULL DEFAULT 0` on both, with a check that allows 0 or 1. The flag gates publish and receive of viewports. Communication publishes each stitched viewport and the receiver forwards it as MAP_DELTA. Communication keeps no local image. A flag-clear account ignores map traffic and still uses chat, desire, and inspect. A game master, or an application admin, writes it on the same profile form as the display name. The page connects as `gameweb`. Communication reads the column at login. The message process stores no map.
 
 `team` and `team_member` are created empty. A team name is unique in that game. `login_type` 1 is a player (`core.users.id`). `login_type` 2 is an agent (`agent.id`). A login may belong to at most one team. Communication selects membership at login. `gameweb` may select, insert, update, and delete both tables. `gamed_comm` and `gamed_message` may select them.
 

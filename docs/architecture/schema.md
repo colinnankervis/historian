@@ -66,11 +66,12 @@ The raw key is not stored. `expires_at` is a 24-hour safety net.
 Agents do not use this table.
 
 Player profile. One row per `user_id` when a game master has set
-a display name, turned the belief map on, or set a default spawn.
+a display name, turned the team map on, or set a default spawn.
 `display_name` is
-`VARCHAR(32)` `ascii_bin` and may be null. `belief_map` is
+`VARCHAR(32)` `ascii_bin` and may be null. `team_map` is
 `TINYINT(1) NOT NULL DEFAULT 0`, and the check allows 0 or 1.
-Clear is the viewport. Set is the local belief map. `spawn_x` and
+Clear ignores map traffic. Set publishes and receives viewports.
+Communication keeps no local image. `spawn_x` and
 `spawn_y` are `INT NULL`. Both null is no suggestion. Both set is
 one absolute world cell, and a check rejects a pair with only one
 side set. Communication reads the flag and the two coordinates at
@@ -338,7 +339,7 @@ may send them. The account is not a row in `core.hosts`.
 Agent profile. One row per `agent_id`, cascading when the agent
 row is deleted. `agent_name` is the editable display name, copied
 from `agent.agent_name` when the master inserts the row.
-`belief_map` is `TINYINT(1) NOT NULL DEFAULT 0`. The master insert
+`team_map` is `TINYINT(1) NOT NULL DEFAULT 0`. The master insert
 does not name it, so a new row is clear. This table has no
 `key_hash`. Login still matches `agent.key_hash`. Changing the
 display name does not rename the key file. The master inserts the
@@ -436,13 +437,13 @@ creates a game table whose foreign key points at `users`. It may
 `gameweb` may `SELECT` `id`, `agent_name`, `config_name`, and
 `created_at` on `agent`. That select omits `key_hash`.
 `gameweb` may `SELECT`, `INSERT`, and `UPDATE` `player_profile`
-(`user_id`, `display_name`, `belief_map`, `created_at`,
+(`user_id`, `display_name`, `team_map`, `created_at`,
 `updated_at`, `spawn_x`, `spawn_y`). It may `SELECT` `agent_profile` and `INSERT` or
-`UPDATE` `agent_id`, `belief_map`, and `agent_name`.
+`UPDATE` `agent_id`, `team_map`, and `agent_name`.
 `gameweb` may `SELECT`, `INSERT`, `UPDATE`, and `DELETE` `team`
 and `team_member`. `gameweb` selects `caste` and
 `worker_slot` and does not write them. `gamed_comm` may `SELECT`
-`agent` and `player_profile`, and may `SELECT` `agent_id`, `belief_map`,
+`agent` and `player_profile`, and may `SELECT` `agent_id`, `team_map`,
 `agent_name`, `created_at`, and `updated_at` on `agent_profile`.
 `gamed_comm` and `gamed_message` may `SELECT` `team` and
 `team_member`. `gamed_message` does not write them.

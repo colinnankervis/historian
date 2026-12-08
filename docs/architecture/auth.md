@@ -277,7 +277,7 @@ type 16 (24 bytes). Script login does not `ENTER` and does not
 write `proto_comp_identity.family_id`.
 
 A player login, after the existing key and membership checks, reads
-`player_profile` for `display_name`, `belief_map`, `spawn_x`, and
+`player_profile` for `display_name`, `team_map`, `spawn_x`, and
 `spawn_y`. No row yields an empty HELLO
 name and no suggestion. `spawn_len` stays 0. When both coordinates
 are set, communication copies them onto the ENTER annex and
