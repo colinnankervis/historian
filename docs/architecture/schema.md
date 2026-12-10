@@ -114,6 +114,8 @@ game-master filter. A DBA may truncate that table. `gameweb`
 selects both. `lamp/dump-simulation-trace.sql` writes a delimited
 file. Two runs with the same seed and the same command log match
 when ordered by `sim_tick`, then `id`, aside from `created_at`.
+`created_at` on these two tables is `TIMESTAMP(3)`. It is the log
+thread's insert time.
 
 The shared columns are `sim_tick`, `generation`, `world_version`,
 `event_kind`, optional `actor_id`, optional `caste_id`, `action`,
