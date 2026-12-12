@@ -66,18 +66,15 @@ The raw key is not stored. `expires_at` is a 24-hour safety net.
 Agents do not use this table.
 
 Player profile. One row per `user_id` when a game master has set
-a display name, turned the team map on, or set a default spawn.
-`display_name` is
-`VARCHAR(32)` `ascii_bin` and may be null. `team_map` is
-`TINYINT(1) NOT NULL DEFAULT 0`, and the check allows 0 or 1.
-Clear ignores map traffic. Set publishes and receives viewports.
-Communication keeps no local image. `spawn_x` and
+a display name or a default spawn. `display_name` is
+`VARCHAR(32)` `ascii_bin` and may be null. `spawn_x` and
 `spawn_y` are `INT NULL`. Both null is no suggestion. Both set is
 one absolute world cell, and a check rejects a pair with only one
-side set. Communication reads the flag and the two coordinates at
+side set. Communication reads the name and the two coordinates at
 login. A missing row is a successful login with an
-empty HELLO name, and the flag is clear. The simulation does not
-write this table. MySQL is read at login and is not in the game loop.
+empty HELLO name. A login keeps a private map. Team membership
+publishes windows. The simulation does not write this table.
+MySQL is read at login and is not in the game loop.
 A new game gets the columns from the master and from
 `lamp/bootstrap-game.sql`. `lamp/migrate-player-spawn.sql` adds
 them to a game that already has the table.
@@ -341,11 +338,11 @@ may send them. The account is not a row in `core.hosts`.
 Agent profile. One row per `agent_id`, cascading when the agent
 row is deleted. `agent_name` is the editable display name, copied
 from `agent.agent_name` when the master inserts the row.
-`team_map` is `TINYINT(1) NOT NULL DEFAULT 0`. The master insert
-does not name it, so a new row is clear. This table has no
+The master insert names `agent_id` and `agent_name`. This table has no
 `key_hash`. Login still matches `agent.key_hash`. Changing the
 display name does not rename the key file. The master inserts the
-row. PHP may update the display name and the flag.
+row. PHP may update the display name. A login keeps a private map.
+Team membership publishes windows.
 
 `team` and `team_member` are created empty. `team` is `id`,
 `name VARCHAR(64)` with `UNIQUE KEY team_name (name)`, and `created_at`. `team_member` is
@@ -439,13 +436,14 @@ creates a game table whose foreign key points at `users`. It may
 `gameweb` may `SELECT` `id`, `agent_name`, `config_name`, and
 `created_at` on `agent`. That select omits `key_hash`.
 `gameweb` may `SELECT`, `INSERT`, and `UPDATE` `player_profile`
-(`user_id`, `display_name`, `team_map`, `created_at`,
-`updated_at`, `spawn_x`, `spawn_y`). It may `SELECT` `agent_profile` and `INSERT` or
-`UPDATE` `agent_id`, `team_map`, and `agent_name`.
+(`user_id`, `display_name`, `created_at`,
+`updated_at`, `spawn_x`, `spawn_y`). It may `SELECT` `agent_id`,
+`agent_name`, `created_at`, and `updated_at` on `agent_profile`, and
+`INSERT` or `UPDATE` `agent_id` and `agent_name`.
 `gameweb` may `SELECT`, `INSERT`, `UPDATE`, and `DELETE` `team`
 and `team_member`. `gameweb` selects `caste` and
 `worker_slot` and does not write them. `gamed_comm` may `SELECT`
-`agent` and `player_profile`, and may `SELECT` `agent_id`, `team_map`,
+`agent` and `player_profile`, and may `SELECT` `agent_id`,
 `agent_name`, `created_at`, and `updated_at` on `agent_profile`.
 `gamed_comm` and `gamed_message` may `SELECT` `team` and
 `team_member`. `gamed_message` does not write them.

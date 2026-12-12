@@ -12,11 +12,12 @@
 -- The board and message tables match core. Identity stays in core.users.
 -- key_hash is SHA-256 of the 32 raw key bytes, 64 lowercase hex
 -- characters, no salt. The raw key is not stored.
--- player_profile is the login-time display name, the team_map
--- flag, and an optional world-cell suggestion. It is not live
--- population. agent_profile has no key_hash.
--- agent.key_hash is the agent authenticator. team_map 0 ignores
--- map traffic. team and team_member are created empty.
+-- player_profile is the login-time display name and an optional
+-- world-cell suggestion. It is not live population. agent_profile
+-- has no key_hash.
+-- agent.key_hash is the agent authenticator. A login keeps a
+-- private map. Team membership is what publishes windows.
+-- team and team_member are created empty.
 
 CREATE DATABASE IF NOT EXISTS game_alpha
   CHARACTER SET utf8mb4
@@ -41,7 +42,6 @@ CREATE TABLE IF NOT EXISTS active_player (
 CREATE TABLE IF NOT EXISTS player_profile (
   user_id BIGINT UNSIGNED NOT NULL,
   display_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
-  team_map TINYINT(1) NOT NULL DEFAULT 0,
   spawn_x INT NULL DEFAULT NULL,
   spawn_y INT NULL DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -51,7 +51,6 @@ CREATE TABLE IF NOT EXISTS player_profile (
     display_name IS NULL
     OR display_name REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'
   ),
-  CONSTRAINT player_profile_team_map CHECK (team_map IN (0, 1)),
   CONSTRAINT player_profile_spawn_pair CHECK (
     (spawn_x IS NULL AND spawn_y IS NULL)
     OR (spawn_x IS NOT NULL AND spawn_y IS NOT NULL)
@@ -283,14 +282,12 @@ CREATE TABLE IF NOT EXISTS agent_error_log (
 CREATE TABLE IF NOT EXISTS agent_profile (
   agent_id BIGINT UNSIGNED NOT NULL,
   agent_name VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  team_map TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (agent_id),
   CONSTRAINT agent_profile_name_shape CHECK (
     agent_name REGEXP '^[A-Za-z][A-Za-z0-9_]{0,31}$'
   ),
-  CONSTRAINT agent_profile_team_map CHECK (team_map IN (0, 1)),
   CONSTRAINT agent_profile_agent FOREIGN KEY (agent_id) REFERENCES agent (id)
     ON DELETE CASCADE
 ) ENGINE=InnoDB;

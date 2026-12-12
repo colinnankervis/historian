@@ -22,8 +22,8 @@ GRANT SELECT ON game_alpha.agent TO 'gamed_comm'@'localhost';
 GRANT SELECT ON game_alpha.agent TO 'gamed_comm'@'%';
 GRANT SELECT ON game_alpha.player_profile TO 'gamed_comm'@'localhost';
 GRANT SELECT ON game_alpha.player_profile TO 'gamed_comm'@'%';
-GRANT SELECT (agent_id, team_map, agent_name, created_at, updated_at) ON game_alpha.agent_profile TO 'gamed_comm'@'localhost';
-GRANT SELECT (agent_id, team_map, agent_name, created_at, updated_at) ON game_alpha.agent_profile TO 'gamed_comm'@'%';
+GRANT SELECT (agent_id, agent_name, created_at, updated_at) ON game_alpha.agent_profile TO 'gamed_comm'@'localhost';
+GRANT SELECT (agent_id, agent_name, created_at, updated_at) ON game_alpha.agent_profile TO 'gamed_comm'@'%';
 -- Registration reads caste.id, caste.agent_id, and caste.display_name,
 -- and worker_slot caste_id plus script. It does not write either table.
 GRANT SELECT (id, agent_id, display_name) ON game_alpha.caste TO 'gamed_comm'@'localhost';
